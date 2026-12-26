@@ -1,7 +1,10 @@
 [
   {
+    "genre": "Action-adventure",
     "id": "a-plague-tale-innocence",
     "imported": true,
+    "original_release": "2019-05-14",
+    "original_release_source": "https://en.wikipedia.org/wiki/A_Plague_Tale:_Innocence",
     "platform": "PC",
     "portrait": "images/games/a-plague-tale-innocence-portrait.webp",
     "source": "Steam",
@@ -9,13 +12,15 @@
     "tracking": {
       "app_id": 752590,
       "provider": "steam"
-    },
-    "original_release": "2019-05-14",
-    "original_release_source": "https://en.wikipedia.org/wiki/A_Plague_Tale:_Innocence"
+    }
   },
   {
+    "archived_copy": "Optical disc",
+    "genre": "Action-adventure",
     "id": "alan-wake",
     "imported": true,
+    "original_release": "2010-05-14",
+    "original_release_source": "https://en.wikipedia.org/wiki/Alan_Wake",
     "platform": "PC",
     "portrait": "images/games/alan-wake-portrait.webp",
     "source": "Steam",
@@ -23,13 +28,38 @@
     "tracking": {
       "app_id": 108710,
       "provider": "steam"
-    },
-    "original_release": "2010-05-14",
-    "original_release_source": "https://en.wikipedia.org/wiki/Alan_Wake"
+    }
   },
   {
+    "id": "assassin-s-creed-brotherhood",
+    "imported": true,
+    "platform": "PC",
+    "portrait": "images/games/assassins-creed-brotherhood-portrait.webp",
+    "source": "Steam",
+    "title": "Assassin's Creed Brotherhood",
+    "tracking": {
+      "app_id": 48190,
+      "provider": "steam"
+    }
+  },
+  {
+    "id": "assassin-s-creed-ii",
+    "imported": true,
+    "platform": "PC",
+    "portrait": "images/games/assassins-creed-ii-portrait.webp",
+    "source": "Steam",
+    "title": "Assassin's Creed II",
+    "tracking": {
+      "app_id": 33230,
+      "provider": "steam"
+    }
+  },
+  {
+    "genre": "RPG",
     "id": "assassins-creed-origins",
     "imported": true,
+    "original_release": "2017-10-27",
+    "original_release_source": "https://en.wikipedia.org/wiki/Assassin%27s_Creed_Origins",
     "platform": "PC",
     "portrait": "images/games/assassins-creed-origins-portrait.webp",
     "source": "Steam",
@@ -37,13 +67,26 @@
     "tracking": {
       "app_id": 582160,
       "provider": "steam"
-    },
-    "original_release": "2017-10-27",
-    "original_release_source": "https://en.wikipedia.org/wiki/Assassin%27s_Creed_Origins"
+    }
   },
   {
+    "id": "assassin-s-creed-revelations",
+    "imported": true,
+    "platform": "PC",
+    "portrait": "images/games/assassins-creed-revelations-portrait.webp",
+    "source": "Steam",
+    "title": "Assassin's Creed Revelations",
+    "tracking": {
+      "app_id": 201870,
+      "provider": "steam"
+    }
+  },
+  {
+    "genre": "Action-adventure",
     "id": "assassins-creed-unity",
     "imported": true,
+    "original_release": "2014-11-11",
+    "original_release_source": "https://en.wikipedia.org/wiki/Assassin%27s_Creed_Unity",
     "platform": "PC",
     "portrait": "images/games/assassins-creed-unity-portrait.webp",
     "source": "Steam",
@@ -51,13 +94,15 @@
     "tracking": {
       "app_id": 289650,
       "provider": "steam"
-    },
-    "original_release": "2014-11-11",
-    "original_release_source": "https://en.wikipedia.org/wiki/Assassin%27s_Creed_Unity"
+    }
   },
   {
+    "genre": "Racing",
     "id": "assetto-corsa",
     "imported": true,
+    "original_release": "2014-12-19",
+    "original_release_note": "Full release; early access began in November 2013.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Assetto_Corsa",
     "platform": "PC",
     "portrait": "images/games/assetto-corsa-portrait.webp",
     "source": "Steam",
@@ -65,73 +110,111 @@
     "tracking": {
       "app_id": 244210,
       "provider": "steam"
-    },
-    "original_release": "2014-12-19",
-    "original_release_source": "https://en.wikipedia.org/wiki/Assetto_Corsa",
-    "original_release_note": "Full release; early access began in November 2013."
+    }
   },
   {
+    "genre": "Action-adventure",
     "id": "batman-arkham-asylum-goty-edition",
     "imported": true,
+    "original_release": "2009-08-25",
+    "original_release_note": "Original game, before the GOTY edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Batman:_Arkham_Asylum",
     "platform": "PC",
     "portrait": "images/games/batman-arkham-asylum-goty-edition-portrait.webp",
     "source": "Steam",
-    "title": "Batman: Arkham Asylum GOTY Edition",
+    "title": "Batman: Arkham Asylum",
     "tracking": {
       "app_id": 35140,
       "provider": "steam"
-    },
-    "original_release": "2009-08-25",
-    "original_release_source": "https://en.wikipedia.org/wiki/Batman:_Arkham_Asylum",
-    "original_release_note": "Original game, before the GOTY edition."
+    }
   },
   {
+    "genre": "Action-adventure",
     "id": "batman-arkham-city-goty",
     "imported": true,
+    "original_release": "2011-10-18",
+    "original_release_note": "Original game, before the GOTY edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Batman:_Arkham_City",
     "platform": "PC",
     "portrait": "images/games/batman-arkham-city-goty-portrait.webp",
     "source": "Steam",
-    "title": "Batman: Arkham City GOTY",
+    "title": "Batman: Arkham City",
     "tracking": {
       "app_id": 200260,
       "provider": "steam"
-    },
-    "original_release": "2011-10-18",
-    "original_release_source": "https://en.wikipedia.org/wiki/Batman:_Arkham_City",
-    "original_release_note": "Original game, before the GOTY edition."
+    }
   },
   {
+    "genre": "Action-adventure",
     "id": "batman-arkham-knight",
     "imported": true,
+    "original_release": "2015-06-23",
+    "original_release_source": "https://en.wikipedia.org/wiki/Batman:_Arkham_Knight",
     "platform": "PC",
     "portrait": "images/games/batman-arkham-knight-portrait.webp",
     "source": "Steam",
-    "title": "Batman™: Arkham Knight",
+    "title": "Batman: Arkham Knight",
     "tracking": {
       "app_id": 208650,
       "provider": "steam"
-    },
-    "original_release": "2015-06-23",
-    "original_release_source": "https://en.wikipedia.org/wiki/Batman:_Arkham_Knight"
+    }
   },
   {
+    "genre": "Third-person shooter",
     "id": "control-ultimate-edition",
     "imported": true,
+    "original_release": "2019-08-27",
+    "original_release_note": "Original Control release, before the Ultimate Edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Control_(video_game)",
     "platform": "PC",
     "portrait": "images/games/control-ultimate-edition-portrait.webp",
+    "rating": 3.5,
     "source": "Steam",
-    "title": "Control Ultimate Edition",
+    "title": "Control",
     "tracking": {
       "app_id": 870780,
       "provider": "steam"
-    },
-    "original_release": "2019-08-27",
-    "original_release_source": "https://en.wikipedia.org/wiki/Control_(video_game)",
-    "original_release_note": "Original Control release, before the Ultimate Edition."
+    }
   },
   {
+    "genre": "RPG",
+    "id": "cyberpunk-2077",
+    "imported": true,
+    "original_release": "2020-12-10",
+    "original_release_source": "https://en.wikipedia.org/wiki/Cyberpunk_2077",
+    "platform": "PC",
+    "portrait": "images/games/cyberpunk-cover.jpg",
+    "rating": 4.5,
+    "source": "Steam",
+    "title": "Cyberpunk 2077",
+    "tracking": {
+      "app_id": 1091500,
+      "provider": "steam"
+    }
+  },
+  {
+    "developer": "Bend Studio",
+    "genre": "Action-adventure",
+    "id": "days-gone",
+    "imported": true,
+    "original_release": "2019-04-26",
+    "original_release_source": "https://blog.playstation.com/archive/2018/10/19/playstations-worldwide-studios-release-line-up-the-next-wave-of-ps4-games/",
+    "platform": "PC",
+    "portrait": "images/games/days-gone-portrait.webp",
+    "source": "Steam",
+    "title": "Days Gone",
+    "tracking": {
+      "app_id": 1259420,
+      "provider": "steam"
+    }
+  },
+  {
+    "genre": "Survival horror",
     "id": "dead-space",
     "imported": true,
+    "original_release": "2023-01-27",
+    "original_release_note": "The 2023 remake, not the 2008 game.",
+    "original_release_source": "https://store.steampowered.com/app/1693980/Dead_Space/",
     "platform": "PC",
     "portrait": "images/games/dead-space-portrait.webp",
     "source": "Steam",
@@ -139,14 +222,14 @@
     "tracking": {
       "app_id": 1693980,
       "provider": "steam"
-    },
-    "original_release": "2023-01-27",
-    "original_release_source": "https://store.steampowered.com/app/1693980/Dead_Space/",
-    "original_release_note": "The 2023 remake, not the 2008 game."
+    }
   },
   {
+    "genre": "RPG",
     "id": "disco-elysium",
     "imported": true,
+    "original_release": "2019-10-15",
+    "original_release_source": "https://en.wikipedia.org/wiki/Disco_Elysium",
     "platform": "PC",
     "portrait": "images/games/disco-elysium-portrait.webp",
     "source": "Steam",
@@ -154,72 +237,95 @@
     "tracking": {
       "app_id": 632470,
       "provider": "steam"
-    },
-    "original_release": "2019-10-15",
-    "original_release_source": "https://en.wikipedia.org/wiki/Disco_Elysium"
+    }
   },
   {
+    "genre": "Sports",
     "id": "ea-sports-fc-26",
     "imported": true,
+    "original_release": "2025-09-26",
+    "original_release_note": "Standard release.",
+    "original_release_source": "https://www.playstation.com/en-us/support/games/ea-sports-fc-support/",
     "platform": "PC",
     "portrait": "images/games/ea-sports-fc-26-portrait.webp",
     "source": "Steam",
-    "title": "EA SPORTS FC™ 26",
+    "title": "EA Sports FC 26",
     "tracking": {
       "app_id": 3405690,
       "provider": "steam"
-    },
-    "original_release": "2025-09-26",
-    "original_release_source": "https://www.playstation.com/en-us/support/games/ea-sports-fc-support/",
-    "original_release_note": "Standard release."
+    }
   },
   {
-    "id": "elden-ring",
+    "developer": "Santa Monica Studio",
+    "genre": "Action-adventure",
+    "id": "god-of-war",
+    "imported": true,
+    "original_release": "2018-04-20",
+    "original_release_note": "The 2018 game, before its PC port.",
+    "original_release_source": "https://blog.playstation.com/?p=199974",
+    "platform": "PC",
+    "portrait": "images/games/god-of-war-portrait.webp",
+    "source": "Steam",
+    "title": "God of War",
+    "tracking": {
+      "app_id": 1593500,
+      "provider": "steam"
+    }
+  },
+  {
+    "franchise": "Grand Theft Auto",
+    "genre": "Action-adventure",
+    "id": "grand-theft-auto-iv-the-complete-edition",
+    "imported": true,
+    "original_release": "2008-04-29",
+    "original_release_note": "Original GTA IV release, before the Complete Edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_IV",
+    "platform": "PC",
+    "portrait": "images/games/grand-theft-auto-iv-the-complete-edition-portrait.webp",
+    "source": "Steam",
+    "title": "Grand Theft Auto IV",
+    "tracking": {
+      "app_id": 12210,
+      "provider": "steam"
+    }
+  },
+  {
+    "genre": "RPG",
+    "id": "guild-wars-2",
     "imported": true,
     "platform": "PC",
-    "portrait": "images/games/elden-ring.jpg",
-    "source": "Lutris",
-    "title": "Elden Ring",
+    "portrait": "images/games/guild-wars-2-portrait.webp",
+    "source": "Steam",
+    "title": "Guild Wars 2®",
     "tracking": {
-      "game_id": 1,
-      "provider": "lutris"
-    },
-    "original_release": "2022-02-25",
-    "original_release_source": "https://www.fromsoftware.jp/ww/detail.html?csm=105"
+      "app_id": 1284210,
+      "provider": "steam"
+    }
   },
   {
+    "genre": "RPG",
     "id": "hades",
     "imported": true,
+    "original_release": "2020-09-17",
+    "original_release_note": "Full release; early access began in December 2018.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Hades_(video_game)",
     "platform": "PC",
     "portrait": "images/games/hades-portrait.webp",
+    "rating": 4,
     "source": "Steam",
     "title": "Hades",
     "tracking": {
       "app_id": 1145360,
       "provider": "steam"
-    },
-    "original_release": "2020-09-17",
-    "original_release_source": "https://en.wikipedia.org/wiki/Hades_(video_game)",
-    "original_release_note": "Full release; early access began in December 2018."
+    }
   },
   {
-    "id": "hellblade-senua-s-sacrifice-vr-edition",
-    "imported": true,
-    "platform": "PC",
-    "portrait": "images/games/hellblade-senua-s-sacrifice-vr-edition-portrait.webp",
-    "source": "Steam",
-    "title": "Hellblade: Senua's Sacrifice VR Edition",
-    "tracking": {
-      "app_id": 747350,
-      "provider": "steam"
-    },
-    "original_release": "2018-07-31",
-    "original_release_source": "https://www.mobygames.com/game/112096/hellblade-senuas-sacrifice-vr-edition/releases/",
-    "original_release_note": "VR edition."
-  },
-  {
+    "genre": "Action-adventure",
     "id": "hitman-world-of-assassination",
     "imported": true,
+    "original_release": "2021-01-20",
+    "original_release_note": "Originally released as Hitman 3; renamed World of Assassination in January 2023.",
+    "original_release_source": "https://www.gematsu.com/games/hitman-world-of-assassination",
     "platform": "PC",
     "portrait": "images/games/hitman-world-of-assassination-portrait.webp",
     "source": "Steam",
@@ -227,14 +333,15 @@
     "tracking": {
       "app_id": 1659040,
       "provider": "steam"
-    },
-    "original_release": "2021-01-20",
-    "original_release_source": "https://www.gematsu.com/games/hitman-world-of-assassination",
-    "original_release_note": "Originally released as Hitman 3; renamed World of Assassination in January 2023."
+    }
   },
   {
+    "genre": "RPG",
     "id": "hogwarts-legacy",
     "imported": true,
+    "original_release": "2023-02-10",
+    "original_release_note": "Standard release.",
+    "original_release_source": "https://www.gematsu.com/2022/08/hogwarts-legacy-delayed-to-february-10-2023-for-ps5-xbox-series-ps4-xbox-one-and-pc-later-for-switch",
     "platform": "PC",
     "portrait": "images/games/hogwarts-legacy-portrait.webp",
     "source": "Steam",
@@ -242,14 +349,31 @@
     "tracking": {
       "app_id": 990080,
       "provider": "steam"
-    },
-    "original_release": "2023-02-10",
-    "original_release_source": "https://www.gematsu.com/2022/08/hogwarts-legacy-delayed-to-february-10-2023-for-ps5-xbox-series-ps4-xbox-one-and-pc-later-for-switch",
-    "original_release_note": "Standard release."
+    }
   },
   {
+    "developer": "Team Cherry",
+    "genre": "Platformer",
+    "id": "hollow-knight",
+    "imported": true,
+    "original_release": "2017-02-24",
+    "original_release_source": "https://store.steampowered.com/news/posts/?appids=367520\u0026enddate=1489477918\u0026feed=steam_community_announcements",
+    "platform": "PC",
+    "portrait": "images/games/hollow-knight-portrait.webp",
+    "rating": 4,
+    "source": "Steam",
+    "title": "Hollow Knight",
+    "tracking": {
+      "app_id": 367520,
+      "provider": "steam"
+    }
+  },
+  {
+    "genre": "Simulation",
     "id": "iron-nest-heavy-turret-simulator",
     "imported": true,
+    "original_release": "2026-08-06",
+    "original_release_source": "https://steamcommunity.com/app/2950790/discussions/0/604170759802194525/",
     "platform": "PC",
     "portrait": "images/games/iron-nest-heavy-turret-simulator-portrait.webp",
     "source": "Steam",
@@ -257,28 +381,48 @@
     "tracking": {
       "app_id": 2950790,
       "provider": "steam"
-    },
-    "original_release": "2026-08-06",
-    "original_release_source": "https://steamcommunity.com/app/2950790/discussions/0/604170759802194525/"
+    }
   },
   {
+    "genre": "RPG",
+    "id": "kingdom-come-deliverance",
+    "imported": true,
+    "original_release": "2018-02-13",
+    "original_release_source": "https://en.wikipedia.org/wiki/Kingdom_Come:_Deliverance",
+    "platform": "PC",
+    "portrait": "images/games/kingdom-come-deliverance-portrait.webp",
+    "rating": 4,
+    "source": "Steam",
+    "title": "Kingdom Come: Deliverance",
+    "tracking": {
+      "app_id": 379430,
+      "provider": "steam"
+    }
+  },
+  {
+    "genre": "RPG",
     "id": "mass-effect-legendary-edition",
     "imported": true,
+    "original_release": "2021-05-14",
+    "original_release_note": "Remastered trilogy collection.",
+    "original_release_source": "https://news.ea.com/press-releases/press-releases-details/2021/Save-the-Galaxy-in-the-Epic-Saga-of-Commander-Shepard-With-Mass-Effect-Legendary-Edition-Today/",
     "platform": "PC",
     "portrait": "images/games/mass-effect-legendary-edition-portrait.webp",
     "source": "Steam",
-    "title": "Mass Effect™ Legendary Edition",
+    "title": "Mass Effect Legendary Edition",
     "tracking": {
       "app_id": 1328670,
       "provider": "steam"
-    },
-    "original_release": "2021-05-14",
-    "original_release_source": "https://news.ea.com/press-releases/press-releases-details/2021/Save-the-Galaxy-in-the-Epic-Saga-of-Commander-Shepard-With-Mass-Effect-Legendary-Edition-Today/",
-    "original_release_note": "Remastered trilogy collection."
+    }
   },
   {
+    "archived_copy": "Optical disc",
+    "genre": "FPS",
     "id": "metro-2033-redux",
     "imported": true,
+    "original_release": "2010-03-16",
+    "original_release_note": "Original Metro 2033 release, before Redux.",
+    "original_release_source": "https://www.metacritic.com/game/metro-2033/",
     "platform": "PC",
     "portrait": "images/games/metro-2033-redux-portrait.webp",
     "source": "Steam",
@@ -286,14 +430,14 @@
     "tracking": {
       "app_id": 286690,
       "provider": "steam"
-    },
-    "original_release": "2010-03-16",
-    "original_release_source": "https://www.metacritic.com/game/metro-2033/",
-    "original_release_note": "Original Metro 2033 release, before Redux."
+    }
   },
   {
+    "genre": "FPS",
     "id": "metro-exodus",
     "imported": true,
+    "original_release": "2019-02-15",
+    "original_release_source": "https://en.wikipedia.org/wiki/Metro_Exodus",
     "platform": "PC",
     "portrait": "images/games/metro-exodus-portrait.webp",
     "source": "Steam",
@@ -301,13 +445,15 @@
     "tracking": {
       "app_id": 412020,
       "provider": "steam"
-    },
-    "original_release": "2019-02-15",
-    "original_release_source": "https://en.wikipedia.org/wiki/Metro_Exodus"
+    }
   },
   {
+    "genre": "FPS",
     "id": "metro-exodus-enhanced-edition",
     "imported": true,
+    "original_release": "2019-02-15",
+    "original_release_note": "Original Metro Exodus release, before the Enhanced Edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Metro_Exodus",
     "platform": "PC",
     "portrait": "images/games/metro-exodus-enhanced-edition-portrait.webp",
     "source": "Steam",
@@ -315,14 +461,15 @@
     "tracking": {
       "app_id": 1449560,
       "provider": "steam"
-    },
-    "original_release": "2019-02-15",
-    "original_release_source": "https://en.wikipedia.org/wiki/Metro_Exodus",
-    "original_release_note": "Original Metro Exodus release, before the Enhanced Edition."
+    }
   },
   {
+    "genre": "FPS",
     "id": "metro-last-light-redux",
     "imported": true,
+    "original_release": "2013-05-14",
+    "original_release_note": "Original Last Light release, before Redux.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Metro:_Last_Light",
     "platform": "PC",
     "portrait": "images/games/metro-last-light-redux-portrait.webp",
     "source": "Steam",
@@ -330,28 +477,14 @@
     "tracking": {
       "app_id": 287390,
       "provider": "steam"
-    },
-    "original_release": "2013-05-14",
-    "original_release_source": "https://en.wikipedia.org/wiki/Metro:_Last_Light",
-    "original_release_note": "Original Last Light release, before Redux."
+    }
   },
   {
-    "id": "no-mans-sky",
-    "imported": true,
-    "platform": "PC",
-    "portrait": "images/games/no-mans-sky-portrait.webp",
-    "source": "Steam",
-    "title": "No Man's Sky",
-    "tracking": {
-      "app_id": 275850,
-      "provider": "steam"
-    },
-    "original_release": "2016-08-09",
-    "original_release_source": "https://en.wikipedia.org/wiki/No_Man%27s_Sky"
-  },
-  {
+    "genre": "Adventure",
     "id": "outer-wilds",
     "imported": true,
+    "original_release": "2019-05-30",
+    "original_release_source": "https://news.xbox.com/en-us/2019/05/30/outer-wilds-available-today-xbox-game-pass/",
     "platform": "PC",
     "portrait": "images/games/outer-wilds-portrait.webp",
     "source": "Steam",
@@ -359,13 +492,15 @@
     "tracking": {
       "app_id": 753640,
       "provider": "steam"
-    },
-    "original_release": "2019-05-30",
-    "original_release_source": "https://news.xbox.com/en-us/2019/05/30/outer-wilds-available-today-xbox-game-pass/"
+    }
   },
   {
+    "genre": "RPG",
     "id": "path-of-exile",
     "imported": true,
+    "original_release": "2013-10-23",
+    "original_release_note": "Full release.",
+    "original_release_source": "https://store.steampowered.com/app/238960/Path_of_Exile/",
     "platform": "PC",
     "portrait": "images/games/path-of-exile-portrait.webp",
     "source": "Steam",
@@ -373,29 +508,46 @@
     "tracking": {
       "app_id": 238960,
       "provider": "steam"
-    },
-    "original_release": "2013-10-23",
-    "original_release_source": "https://store.steampowered.com/app/238960/Path_of_Exile/",
-    "original_release_note": "Full release."
+    }
   },
   {
-    "id": "resident-evil-2",
+    "archived_copy": "Optical disc",
+    "genre": "FPS",
+    "id": "prey",
     "imported": true,
     "platform": "PC",
+    "portrait": "images/games/prey-portrait.webp",
+    "source": "Lutris",
+    "title": "Prey",
+    "tracking": {
+      "game_id": 11,
+      "provider": "lutris"
+    }
+  },
+  {
+    "genre": "Survival horror",
+    "id": "resident-evil-2",
+    "imported": true,
+    "original_release": "2019-01-25",
+    "original_release_note": "The 2019 remake, not the 1998 game.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Resident_Evil_2_(2019_video_game)",
+    "platform": "PC",
     "portrait": "images/games/resident-evil-2-portrait.webp",
+    "rating": 4,
     "source": "Steam",
     "title": "Resident Evil 2",
     "tracking": {
       "app_id": 883710,
       "provider": "steam"
-    },
-    "original_release": "2019-01-25",
-    "original_release_source": "https://en.wikipedia.org/wiki/Resident_Evil_2_(2019_video_game)",
-    "original_release_note": "The 2019 remake, not the 1998 game."
+    }
   },
   {
+    "genre": "Survival horror",
     "id": "resident-evil-4",
     "imported": true,
+    "original_release": "2023-03-24",
+    "original_release_note": "The 2023 remake, not the 2005 game.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Resident_Evil_4_(2023_video_game)",
     "platform": "PC",
     "portrait": "images/games/resident-evil-4-portrait.webp",
     "source": "Steam",
@@ -403,14 +555,14 @@
     "tracking": {
       "app_id": 2050650,
       "provider": "steam"
-    },
-    "original_release": "2023-03-24",
-    "original_release_source": "https://en.wikipedia.org/wiki/Resident_Evil_4_(2023_video_game)",
-    "original_release_note": "The 2023 remake, not the 2005 game."
+    }
   },
   {
+    "genre": "Survival horror",
     "id": "resident-evil-7-biohazard",
     "imported": true,
+    "original_release": "2017-01-24",
+    "original_release_source": "https://en.wikipedia.org/wiki/Resident_Evil_7:_Biohazard",
     "platform": "PC",
     "portrait": "images/games/resident-evil-7-biohazard-portrait.webp",
     "source": "Steam",
@@ -418,27 +570,14 @@
     "tracking": {
       "app_id": 418370,
       "provider": "steam"
-    },
-    "original_release": "2017-01-24",
-    "original_release_source": "https://en.wikipedia.org/wiki/Resident_Evil_7:_Biohazard"
+    }
   },
   {
-    "id": "rise-of-the-tomb-raider",
-    "imported": true,
-    "platform": "PC",
-    "portrait": "images/games/rise-of-the-tomb-raider-portrait.webp",
-    "source": "Steam",
-    "title": "Rise of the Tomb Raider",
-    "tracking": {
-      "app_id": 391220,
-      "provider": "steam"
-    },
-    "original_release": "2015-11-10",
-    "original_release_source": "https://en.wikipedia.org/wiki/Rise_of_the_Tomb_Raider"
-  },
-  {
+    "genre": "Action-adventure",
     "id": "shadow-of-the-tomb-raider",
     "imported": true,
+    "original_release": "2018-09-14",
+    "original_release_source": "https://en.wikipedia.org/wiki/Shadow_of_the_Tomb_Raider",
     "platform": "PC",
     "portrait": "images/games/shadow-of-the-tomb-raider-portrait.webp",
     "source": "Steam",
@@ -446,13 +585,14 @@
     "tracking": {
       "app_id": 750920,
       "provider": "steam"
-    },
-    "original_release": "2018-09-14",
-    "original_release_source": "https://en.wikipedia.org/wiki/Shadow_of_the_Tomb_Raider"
+    }
   },
   {
+    "genre": "Simulation",
     "id": "snowrunner",
     "imported": true,
+    "original_release": "2020-04-28",
+    "original_release_source": "https://en.wikipedia.org/wiki/SnowRunner",
     "platform": "PC",
     "portrait": "images/games/snowrunner-portrait.webp",
     "source": "Steam",
@@ -460,13 +600,14 @@
     "tracking": {
       "app_id": 1465360,
       "provider": "steam"
-    },
-    "original_release": "2020-04-28",
-    "original_release_source": "https://en.wikipedia.org/wiki/SnowRunner"
+    }
   },
   {
+    "genre": "Simulation",
     "id": "stardew-valley",
     "imported": true,
+    "original_release": "2016-02-26",
+    "original_release_source": "https://en.wikipedia.org/wiki/Stardew_Valley",
     "platform": "PC",
     "portrait": "images/games/stardew-valley-portrait.webp",
     "source": "Steam",
@@ -474,13 +615,15 @@
     "tracking": {
       "app_id": 413150,
       "provider": "steam"
-    },
-    "original_release": "2016-02-26",
-    "original_release_source": "https://en.wikipedia.org/wiki/Stardew_Valley"
+    }
   },
   {
+    "genre": "Survival",
     "id": "subnautica",
     "imported": true,
+    "original_release": "2018-01-23",
+    "original_release_note": "Full release; early access began in December 2014.",
+    "original_release_source": "https://en.wikipedia.org/wiki/Subnautica",
     "platform": "PC",
     "portrait": "images/games/subnautica-portrait.webp",
     "source": "Steam",
@@ -488,29 +631,31 @@
     "tracking": {
       "app_id": 264710,
       "provider": "steam"
-    },
-    "original_release": "2018-01-23",
-    "original_release_source": "https://en.wikipedia.org/wiki/Subnautica",
-    "original_release_note": "Full release; early access began in December 2014."
+    }
   },
   {
+    "genre": "RPG",
     "id": "skyrim-special-edition",
     "imported": true,
+    "original_release": "2011-11-11",
+    "original_release_note": "Original Skyrim release, before the Special Edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/The_Elder_Scrolls_V:_Skyrim",
     "platform": "PC",
     "portrait": "images/games/skyrim-cover.jpg",
     "source": "Steam",
-    "title": "The Elder Scrolls V: Skyrim Special Edition",
+    "title": "The Elder Scrolls V: Skyrim",
     "tracking": {
       "app_id": 489830,
       "provider": "steam"
-    },
-    "original_release": "2011-11-11",
-    "original_release_source": "https://en.wikipedia.org/wiki/The_Elder_Scrolls_V:_Skyrim",
-    "original_release_note": "Original Skyrim release, before the Special Edition."
+    }
   },
   {
+    "genre": "Survival horror",
     "id": "the-outlast-trials",
     "imported": true,
+    "original_release": "2024-03-05",
+    "original_release_note": "Full release; early access began in May 2023.",
+    "original_release_source": "https://en.wikipedia.org/wiki/The_Outlast_Trials",
     "platform": "PC",
     "portrait": "images/games/the-outlast-trials-portrait.webp",
     "source": "Steam",
@@ -518,58 +663,61 @@
     "tracking": {
       "app_id": 1304930,
       "provider": "steam"
-    },
-    "original_release": "2024-03-05",
-    "original_release_source": "https://en.wikipedia.org/wiki/The_Outlast_Trials",
-    "original_release_note": "Full release; early access began in May 2023."
+    }
   },
   {
+    "genre": "RPG",
     "id": "the-witcher-2-assassins-of-kings-enhanced-edition",
     "imported": true,
+    "original_release": "2011-05-17",
+    "original_release_note": "Original game, before the Enhanced Edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/The_Witcher_2:_Assassins_of_Kings",
     "platform": "PC",
     "portrait": "images/games/the-witcher-2-assassins-of-kings-enhanced-edition-portrait.webp",
     "source": "Steam",
-    "title": "The Witcher 2: Assassins of Kings Enhanced Edition",
+    "title": "The Witcher 2: Assassins of Kings",
     "tracking": {
       "app_id": 20920,
       "provider": "steam"
-    },
-    "original_release": "2011-05-17",
-    "original_release_source": "https://en.wikipedia.org/wiki/The_Witcher_2:_Assassins_of_Kings",
-    "original_release_note": "Original game, before the Enhanced Edition."
+    }
   },
   {
+    "genre": "RPG",
     "id": "the-witcher-enhanced-edition",
     "imported": true,
+    "original_release": "2007-10-26",
+    "original_release_note": "Original game, before the Enhanced Edition.",
+    "original_release_source": "https://en.wikipedia.org/wiki/The_Witcher_(video_game)",
     "platform": "PC",
     "portrait": "images/games/the-witcher-enhanced-edition-portrait.webp",
     "source": "Steam",
-    "title": "The Witcher: Enhanced Edition",
+    "title": "The Witcher",
     "tracking": {
       "app_id": 20900,
       "provider": "steam"
-    },
-    "original_release": "2007-10-26",
-    "original_release_source": "https://en.wikipedia.org/wiki/The_Witcher_(video_game)",
-    "original_release_note": "Original game, before the Enhanced Edition."
+    }
   },
   {
+    "genre": "FPS",
     "id": "titanfall-2-1237970",
     "imported": true,
+    "original_release": "2016-10-28",
+    "original_release_source": "https://news.ea.com/press-releases/press-releases-details/2016/Standby-for-Titanfall-2-on-October-28/default.aspx",
     "platform": "PC",
     "portrait": "images/games/titanfall-2-1237970-portrait.webp",
     "source": "Steam",
-    "title": "Titanfall® 2",
+    "title": "Titanfall 2",
     "tracking": {
       "app_id": 1237970,
       "provider": "steam"
-    },
-    "original_release": "2016-10-28",
-    "original_release_source": "https://news.ea.com/press-releases/press-releases-details/2016/Standby-for-Titanfall-2-on-October-28/default.aspx"
+    }
   },
   {
+    "genre": "FPS",
     "id": "tom-clancy-s-rainbow-six-siege",
     "imported": true,
+    "original_release": "2015-12-01",
+    "original_release_source": "https://news.ubisoft.com/en-us/article/2a9aKobhEQ7SNI6Lw1yYdr/an-update-from-the-rainbow-six-siege-development-team",
     "platform": "PC",
     "portrait": "images/games/tom-clancy-s-rainbow-six-siege-portrait.webp",
     "source": "Steam",
@@ -577,28 +725,26 @@
     "tracking": {
       "app_id": 359550,
       "provider": "steam"
-    },
-    "original_release": "2015-12-01",
-    "original_release_source": "https://news.ubisoft.com/en-us/article/2a9aKobhEQ7SNI6Lw1yYdr/an-update-from-the-rainbow-six-siege-development-team"
+    }
   },
   {
-    "id": "tomb-raider",
+    "id": "tomb-raider-anniversary",
     "imported": true,
     "platform": "PC",
-    "portrait": "images/games/tomb-raider-portrait.webp",
-    "source": "Steam",
-    "title": "Tomb Raider",
+    "portrait": "images/games/tomb-raider-anniversary-portrait.webp",
+    "source": "Lutris",
+    "title": "Tomb Raider: Anniversary",
     "tracking": {
-      "app_id": 203160,
-      "provider": "steam"
-    },
-    "original_release": "2013-03-05",
-    "original_release_source": "https://en.wikipedia.org/wiki/Tomb_Raider_(2013_video_game)",
-    "original_release_note": "The 2013 reboot."
+      "game_id": 12,
+      "provider": "lutris"
+    }
   },
   {
+    "genre": "RPG",
     "id": "vampyr",
     "imported": true,
+    "original_release": "2018-06-05",
+    "original_release_source": "https://en.wikipedia.org/wiki/Vampyr_(video_game)",
     "platform": "PC",
     "portrait": "images/games/vampyr-portrait.webp",
     "source": "Steam",
@@ -606,13 +752,14 @@
     "tracking": {
       "app_id": 427290,
       "provider": "steam"
-    },
-    "original_release": "2018-06-05",
-    "original_release_source": "https://en.wikipedia.org/wiki/Vampyr_(video_game)"
+    }
   },
   {
+    "genre": "Third-person shooter",
     "id": "warframe",
     "imported": true,
+    "original_release": "2013-03-25",
+    "original_release_source": "https://en.wikipedia.org/wiki/Warframe",
     "platform": "PC",
     "portrait": "images/games/warframe-portrait.webp",
     "source": "Steam",
@@ -620,8 +767,49 @@
     "tracking": {
       "app_id": 230410,
       "provider": "steam"
-    },
-    "original_release": "2013-03-25",
-    "original_release_source": "https://en.wikipedia.org/wiki/Warframe"
+    }
+  },
+  {
+    "genre": "Adventure",
+    "id": "the-invincible",
+    "imported": true,
+    "platform": "PC",
+    "portrait": "images/games/the-invincible-portrait.webp",
+    "source": "Lutris",
+    "title": "The Invincible",
+    "tracking": {
+      "game_id": 13,
+      "provider": "lutris"
+    }
+  },
+  {
+    "genre": "RPG",
+    "id": "the-blood-of-dawnwalker",
+    "imported": true,
+    "original_release": "2026-09-03",
+    "original_release_source": "https://en.wikipedia.org/wiki/The_Blood_of_Dawnwalker",
+    "platform": "PC",
+    "portrait": "images/games/the-blood-of-dawnwalker-portrait.webp",
+    "rating": 4,
+    "source": "Lutris",
+    "title": "The Blood of Dawnwalker",
+    "tracking": {
+      "game_id": 6,
+      "provider": "lutris"
+    }
+  },
+  {
+    "genre": "Action-adventure",
+    "id": "the-last-of-us-part-ii",
+    "imported": true,
+    "platform": "PC",
+    "portrait": "images/games/the-last-of-us-part-ii-portrait.webp",
+    "rating": 2.5,
+    "source": "Lutris",
+    "title": "The Last of Us Part II",
+    "tracking": {
+      "game_id": 10,
+      "provider": "lutris"
+    }
   }
 ]

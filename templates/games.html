@@ -19,26 +19,43 @@
         <main class="games-paper archive-page" id="main">
       <header class="section-header games-intro collection-intro">
         <h1>games</h1>
+
       </header>
       {{template "game-stats" .Stats}}
-      <nav class="game-view-switch" aria-label="Arrange games">
-        <button type="button" class="is-active" data-game-view="years" aria-pressed="true">by year</button>
-        <button type="button" data-game-view="playtime" aria-pressed="false">by playtime</button>
-        <button type="button" data-game-view="backlog" aria-pressed="false">backlog</button>
-      </nav>
-      <div data-game-panel="years">
         {{if .Playing}}<section class="games-section games-playing collection-section collection-section--mint" aria-labelledby="playing-heading">
-          <h2 id="playing-heading"><span>playing now</span></h2>
+          <h2 id="playing-heading"><span>playing now</span><small>{{len .Playing}} games</small></h2>
           {{template "game-cards" .Playing}}
         </section>{{end}}
+      {{template "game-favourites" .Stats}}
+      <section class="game-collection" aria-labelledby="game-collection-heading">
+      <h2 id="game-collection-heading">collection</h2>
+      <div hidden>{{range .Stats.Tiers}}<span data-grade="{{.Grade}}">{{.Grade}} · {{.Label}}</span>{{end}}</div>
+      <div class="diary-tools" hidden>
+        <nav aria-label="Game collection"><button type="button" data-game-scope="history" aria-pressed="true">Played</button><button type="button" data-game-scope="backlog" aria-pressed="false">Backlogged</button><button type="button" data-game-scope="hold" aria-pressed="false">On hold</button></nav>
+        <div id="game-arrange" role="group" aria-label="View played games">
+          <button value="years" aria-pressed="true">Year</button><button value="rating" aria-pressed="false">Tier</button><button value="hours" aria-pressed="false">Hours</button>
+        </div>
+        <select id="hours-period" aria-label="Playtime period" hidden><option value="">All time</option></select>
+        <label class="childhood-filter"><input type="checkbox" id="game-childhood"> Childhood</label>
+        <input type="search" id="game-search" placeholder="Search games" aria-label="Search games">
+        <output aria-live="polite"></output>
+      </div>
+      <div id="game-browser-results" hidden></div>
+      <div data-game-panel="years">
       <section class="games-section games-history collection-section collection-section--blue" aria-labelledby="history-heading">
         <h2 id="history-heading"><span>year by year</span></h2>
-        {{range .Years}}
-        <section class="game-year{{if lt .SortYear 2018}} game-year--remembered{{end}}{{if lt .SortYear 2008}} game-year--childhood{{end}}" aria-labelledby="games-year-{{.ID}}">
-          <h3 class="game-year-title" id="games-year-{{.ID}}"><span>{{.Year}}</span></h3>
-          {{if .Games}}{{template "game-cards" .Games}}{{end}}
+        {{range .CompletionYears}}
+        <section class="game-year" aria-labelledby="games-year-{{.Year}}">
+          <h3 class="game-year-title" id="games-year-{{.Year}}">{{.Year}}</h3>
+          <ol>{{range .Entries}}<li><a href="#{{.Target}}" data-completion="{{.Finished}}" data-title-id="{{.ID}}" data-replay="{{.Replay}}">{{.Title}}{{if .Replay}} · Replay{{end}}</a></li>{{end}}</ol>
         </section>
-        {{end}}
+        {{else}}<p>No dated completions yet.</p>{{end}}
+      </section>
+      </div>
+      <div data-game-panel="records">
+      <section class="games-section">
+        <h2>Game notes</h2>
+        {{range .Years}}{{if .Games}}{{template "game-cards" .Games}}{{end}}{{end}}
         {{if .Undated}}<section class="game-undated" aria-labelledby="games-undated">
           <h3 id="games-undated">Earlier</h3>
           <p class="game-meta">Games I remember without a date.</p>
@@ -50,18 +67,33 @@
       <div data-game-panel="playtime" hidden>
         <section class="games-section games-playtime collection-section collection-section--rose" aria-labelledby="playtime-heading">
           <h2 id="playtime-heading"><span>most played</span></h2>
-          <p class="game-meta">Recorded playtime, longest first.</p>
+          <p class="game-meta">Playtime, longest first.</p>
           {{if .Playtime}}{{template "playtime-rows" .Playtime}}{{else}}<p class="game-meta">No playtime recorded yet.</p>{{end}}
         </section>
       </div>
-      <div data-game-panel="backlog" hidden>
+      <div data-game-panel="backlog">
         <section class="games-section collection-section collection-section--ochre" aria-labelledby="backlog-heading">
           <h2 id="backlog-heading"><span>backlog</span></h2>
           {{if .Backlog}}{{template "game-cards" .Backlog}}{{else}}<p class="game-meta">Nothing waiting just now.</p>{{end}}
         </section>
       </div>
+      <div data-game-panel="open-ended" hidden><section class="games-section collection-section"><h2>open-ended</h2>{{if .OpenEnded}}{{template "game-cards" .OpenEnded}}{{else}}<p class="game-meta">Nothing here yet.</p>{{end}}</section></div>
+      {{if .Dropped}}<div data-game-panel="dropped">{{template "game-cards" .Dropped}}</div>{{end}}
+      </section>
+      {{with .OnHold}}
+      <div data-game-panel="hold"><section class="wish-list on-hold" aria-labelledby="hold-heading">
+        <h2 id="hold-heading">On hold <small>{{len .}}</small></h2>
+        <ul class="diary-list">
+          {{range .}}<li data-hold-id="{{.ID}}"><a class="diary-link" href="#game-{{.ID}}">
+            {{if or .PortraitURL .CoverURL}}<img src="{{or .PortraitURL .CoverURL}}" alt="" loading="lazy" decoding="async">{{else}}<span class="blank-cover"></span>{{end}}
+            <span class="diary-title">{{.Title}}</span>
+          </a></li>{{end}}
+        </ul>
+      </section></div>
+      {{end}}
+      <div hidden>{{template "game-cards" .Wanted}}</div>
       {{template "site-footer" .}}
-      <script src="{{.BasePath}}js/collections.js?v=4"></script>
+      <script src="{{.BasePath}}js/collections.js?v=44"></script>
         </main>
       </div>
     </div>
@@ -82,13 +114,20 @@
 
 {{define "game-cards"}}
 <ul class="collection-shelf game-chronology-grid">
-  {{range .}}<li id="game-{{.ID}}" class="{{if .ApproxYear}}game-row--remembered{{end}}{{if .Memory}} game-row--memory{{end}}">
+  {{range .}}<li id="{{if .DisplayID}}{{.DisplayID}}{{else}}game-{{.ID}}{{end}}" data-childhood="{{.Childhood}}" data-rank="{{.FavoriteRank}}" data-tier-rank="{{.TierRank}}" data-origin="{{.HoursOrigin}}" data-game-recent="{{.Recent}}" data-game-title="{{.Title}}" data-game-genre="{{.Genre}}" data-game-status="{{.Status}}" data-game-date="{{.Date}}" data-game-year="{{.SortYear}}" data-game-rating="{{if .Rating}}{{.Rating}}{{end}}" data-game-tier="{{.Tier.Grade}}" data-game-tier-label="{{.Tier.Label}}" data-game-hours="{{if .Hours}}{{.Hours}}{{end}}" data-game-hours-label="{{.HoursLabel}}" class="{{if .ApproxYear}}game-row--remembered{{end}}{{if .Memory}} game-row--memory{{end}}">
     <details class="shelf-entry game-card game-card--{{.Status}}">
       <summary>
         {{if .PortraitURL}}<span class="game-card-cover"><img src="{{.PortraitURL}}" alt="Cover of {{.Title}}" loading="lazy" decoding="async"></span>{{else if .CoverURL}}<span class="game-card-cover"><img src="{{.CoverURL}}" alt="Cover of {{.Title}}" loading="lazy" decoding="async"></span>{{else}}<span class="game-card-cover game-card-label"><span>{{.Title}}</span>{{if eq .Status "unidentified"}}<small>title lost to history</small>{{end}}</span>{{end}}
         <span class="game-card-copy">
-          <span class="game-card-title">{{.Title}}{{if .Favorite}} <span class="game-favorite" aria-label="favourite">♥</span>{{end}}</span>
+          <span class="game-card-title">{{.Title}}</span><span class="game-arranged-value" hidden></span>
         </span>
+        <span class="diary-meta">
+          <span class="diary-date">{{if .DateLabel}}{{.PersonalDateHeading}} {{.DateLabel}}{{else}}{{.Status}}{{end}}</span>
+          {{if .Hours}}<span class="diary-time">{{.HoursLabel}}</span>{{else if .HoursNote}}<span>{{.HoursNote}}</span>{{end}}
+          {{if .Tier.Grade}}<span class="diary-grade">{{.Tier.Grade}} · {{.Tier.Label}}</span>{{end}}
+        </span>
+
+        {{range $year,$hours := .YearHours}}<span hidden data-period="{{$year}}" data-duration="{{$hours}}"></span>{{end}}
       </summary>
       {{template "game-entry-details" .}}
     </details>
@@ -98,53 +137,67 @@
 
 {{define "game-entry-details"}}
 <div class="game-entry-details">
-  <div class="game-entry-note{{if .ArtifactURL}} game-entry-note--with-artifact{{end}}">
+  <div class="game-entry-note">
     <div class="game-entry-writing">
+      {{if or .OriginalRelease .Platform}}<p class="game-kicker">{{if .OriginalRelease}}<time datetime="{{.OriginalRelease}}" aria-label="Released {{.OriginalReleaseLabel}}">{{.OriginalReleaseLabel}}</time>{{end}}{{if and .OriginalRelease .Platform}} / {{end}}{{.Platform}}</p>{{end}}
+      {{if .Tier.Grade}}<p class="game-archive-tier"><span class="sr-only">Tier </span>{{.Tier.Grade}}</p>{{end}}
+      <p class="game-entry-status"><span class="collection-status">{{if eq .Status "open-ended"}}Open-ended{{else if eq .Status "wanted"}}Want to play{{else if eq .Status "backlog"}}Backlogged{{else if eq .Status "playing"}}Currently playing{{else if eq .Status "completed"}}{{.CompletionLabel}}{{else if eq .Status "paused"}}Paused{{else if eq .Status "dropped"}}Dropped{{else if eq .Status "unidentified"}}Unidentified{{else if eq .Status "unknown"}}Status unrecorded{{else}}Played{{end}}</span></p>
+      {{if .Hours}}<p class="game-main-hours"><strong>{{.HoursLabel}}</strong><span>Playtime</span></p>{{end}}
+      {{with .Edition}}<p>{{.}}</p>{{end}}
       {{if .Label}}<p class="game-personal-label">{{.Label}}</p>{{end}}
-      <dl>
-        {{template "collection-rating" .}}
-        <div><dt>Status</dt><dd class="collection-status">{{if eq .Status "backlog"}}Backlogged{{else if eq .Status "playing"}}Currently playing{{else if eq .Status "completed"}}Completed{{else if eq .Status "paused"}}Paused{{else if eq .Status "dropped"}}Dropped{{else if eq .Status "unidentified"}}Unidentified{{else}}Played{{end}}</dd></div>
-        {{if .Platform}}<div><dt>Platform</dt><dd>{{.Platform}}</dd></div>{{end}}
-        <div><dt>Released</dt><dd>{{if .OriginalRelease}}<time datetime="{{.OriginalReleaseLabel}}">{{.OriginalReleaseLabel}}</time>{{else}}<span class="shelf-quiet-note">Unknown</span>{{end}}</dd></div>
-        <div><dt>{{.PersonalDateHeading}}</dt><dd>{{.PersonalDateLabel}}</dd></div>
-        {{if .Hours}}<div><dt>Playtime</dt><dd>{{.HoursLabel}}</dd></div>{{end}}
-        {{if and .Started .Finished}}<div><dt>Started</dt><dd>{{.StartedLabel}}</dd></div>{{end}}
-        {{if .MachineLabel}}<div><dt>Computer</dt><dd>{{.MachineLabel}}</dd></div>{{end}}
-        {{if and .Source (not .Tracking)}}<div><dt>From</dt><dd>{{.Source}}</dd></div>{{end}}
-        {{if .HoursNote}}<div><dt>Playtime</dt><dd>{{.HoursNote}}</dd></div>{{end}}
-      </dl>
-      {{if .ResumeNote}}<aside class="game-resume-note"><strong>where I left off</strong><p>{{.ResumeNote}}</p></aside>{{end}}
-      {{if .Memory}}<p class="game-thoughts game-personal-memory">{{.Memory}}</p>{{end}}
-      {{if .Notes}}<p class="game-thoughts">{{.Notes}}</p>{{end}}
-      <p class="collection-more-info"><a href="https://www.igdb.com/search?type=1&amp;q={{.Title | urlquery}}" target="_blank" rel="noopener noreferrer">Find on IGDB <span aria-hidden="true">↗</span><span class="collection-link-context"> — more info (opens in a new tab)</span></a></p>
+      {{if .ShortThoughts}}<section class="game-personal-section"><h3>My thoughts</h3><p class="game-thoughts">{{.ShortThoughts}}</p></section>{{end}}
+      {{if .Memory}}<section class="game-personal-section"><h3>A memory</h3><p class="game-thoughts game-personal-memory">{{.Memory}}</p></section>{{end}}
+      {{if .FavoriteMoment}}<section class="game-personal-section"><h3>Favourite moment</h3><p class="game-thoughts">{{.FavoriteMoment}}</p></section>{{end}}
+      {{if .ResumeNote}}<aside class="game-resume-note"><strong>Where I left off</strong><p>{{.ResumeNote}}</p></aside>{{end}}
+      {{if .ArtifactURL}}<figure class="game-artifact"><img src="{{.ArtifactURL}}" alt="{{.ArtifactAlt}}" loading="lazy" decoding="async"></figure>{{end}}
+      {{if and (not .Playthroughs) (or .Played .Started .ApproxYear)}}<p class="game-archive-date">{{.PersonalDateHeading}} · {{.PersonalDateLabel}}</p>{{end}}
+      {{with .ArchivedCopy}}<p class="game-archive-date">Archived copy · {{.}}</p>{{end}}
+      {{with .Playthroughs}}<section class="game-personal-section"><h3>My plays</h3>
+        <ol class="run-history">{{range .}}<li>
+          {{if and .Started .Finished}}{{.StartedLabel}} – {{.Label}}{{else}}{{with .Label}}{{if eq . $.ApproxYear}}around {{end}}{{.}}{{end}}{{end}}<span class="run-separator"> — </span><strong>{{if and (eq .Status "completed") (not .Replay) (gt (len $.Playthroughs) 1)}}First playthrough{{else if .Replay}}Replay{{else}}{{.Heading}}{{end}}</strong>{{if and (eq .Status "completed") (gt (len $.Playthroughs) 1)}}<small>Completed</small>{{end}}
+          {{with .Platform}} · {{.}}{{end}}{{with .Edition}} · {{.}}{{end}}{{with .Duration}} · {{.}}{{end}}
+          {{with .Notes}}<p>{{.}}</p>{{end}}
+        </li>{{end}}</ol>
+      </section>{{end}}
+      {{if .HoursNote}}<p class="game-history-note">{{.HoursNote}}</p>{{end}}
+      {{with .Archive}}<div class="game-archive-items">{{range .}}<section class="game-archive-item">
+        {{with .Title}}<h3>{{.}}</h3>{{end}}
+        {{if .IsImage}}<figure><img src="{{.URL}}" alt="{{.Alt}}" loading="lazy" decoding="async">{{with .Text}}<figcaption>{{.}}</figcaption>{{end}}</figure>
+        {{else}}{{with .Text}}<p>{{.}}</p>{{end}}{{if .URL}}<a href="{{.URL}}" download>Download{{with .Title}} {{.}}{{end}}</a>{{end}}{{end}}
+      </section>{{end}}</div>{{end}}
     </div>
-    {{if .ArtifactURL}}<figure class="game-artifact"><img src="{{.ArtifactURL}}" alt="{{.ArtifactAlt}}" loading="lazy" decoding="async"></figure>{{end}}
   </div>
 </div>
 {{end}}
 
 {{define "game-stats"}}
-<section class="collection-stats" aria-labelledby="game-stats-heading">
-  <h2 id="game-stats-heading">My games</h2>
-  <dl class="collection-stat-totals">
-    <div><dt>Played</dt><dd>{{.Played}}</dd></div>
-    <div><dt>Completed</dt><dd>{{.Completed}}</dd></div>
-    <div><dt>Playing</dt><dd>{{.Playing}}</dd></div>
-    <div><dt>Backlog</dt><dd>{{.Backlog}}</dd></div>
-    <div><dt>Rated</dt><dd>{{.Rated}}</dd></div>
-    <div><dt>Recorded hours</dt><dd>{{.HoursLabel}}</dd></div>
-  </dl>
-  <div class="collection-stat-charts">
-    <section class="collection-stat-chart" aria-labelledby="game-years-chart-heading">
-      <h3 id="game-years-chart-heading">Played by year</h3>
-      {{if .Years}}<ol class="collection-bar-chart">
-        {{range .Years}}<li><span>{{.Label}}</span><span class="collection-chart-track" aria-hidden="true"><span class="collection-chart-bar" style="width: {{.Percent}}%"></span></span><strong aria-label="{{.Count}} games">{{.Count}}</strong></li>{{end}}
-      </ol>{{else}}<p class="collection-chart-empty">No years recorded yet.</p>{{end}}
-    </section>
-    <section class="collection-stat-chart" aria-labelledby="game-ratings-chart-heading">
-      <h3 id="game-ratings-chart-heading">My ratings</h3>
-      {{template "ratings-distribution" .}}
-    </section>
-  </div>
+<section class="game-totals" aria-labelledby="game-stats-heading">
+  <h2 id="game-stats-heading" class="sr-only">All time</h2>
+  <dl><div><dt>Played</dt><dd>{{.Played}}</dd></div><div><dt>Games completed</dt><dd>{{.Completed}}</dd></div><div><dt>Completed plays</dt><dd>{{.CompletedRuns}}</dd></div><div><dt>Rated</dt><dd>{{.Rated}}</dd></div><div><dt>Playtime</dt><dd>{{.HoursLabel}}</dd></div></dl>
 </section>
+{{end}}
+
+{{define "game-favourites"}}
+{{if .Favorites}}<div class="record-board">
+
+  <section class="favourites" aria-labelledby="game-favourites-heading">
+    <h3 id="game-favourites-heading">All-time favourites</h3>
+    <ol>
+      {{range .Favorites}}
+      <li class="favourite{{if eq .FavoriteRank 1}} favourite-first{{end}}">
+        <a href="#game-{{.ID}}" aria-label="{{.Title}}, favourite {{.FavoriteRank}}">
+          <span class="favourite-rank" aria-hidden="true">#{{.FavoriteRank}}</span>
+          <span class="favourite-art">{{template "game-kpi-cover" .}}</span>
+          <span class="favourite-title">{{.Title}}</span>
+          {{if .Tier.Grade}}<span class="favourite-grade">{{.Tier.Grade}} <span>{{.Tier.Label}}</span></span>{{end}}
+        </a>
+      </li>
+      {{end}}
+    </ol>
+  </section>
+  </div>{{end}}
+{{end}}
+
+{{define "game-kpi-cover"}}
+{{if .PortraitURL}}<img src="{{.PortraitURL}}" alt="Cover of {{.Title}}" width="60" height="90" loading="lazy" decoding="async">{{else if .CoverURL}}<img src="{{.CoverURL}}" alt="Cover of {{.Title}}" width="60" height="90" loading="lazy" decoding="async">{{else}}<span class="game-kpi-cover-fallback">{{.Title}}</span>{{end}}
 {{end}}

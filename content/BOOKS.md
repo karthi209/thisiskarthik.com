@@ -25,3 +25,5 @@ Cards show optional dates and pages when present. The Goodreads link searches by
 title and author; it does not connect an account or import reading history.
 The overview is built as static HTML with shared collection styles and no chart
 library or third-party runtime requests.
+
+Set `favorite` to true to feature a book in Favourites. Optional `edition` text appears alongside the author.

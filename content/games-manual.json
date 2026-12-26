@@ -1,0 +1,20 @@
+{
+  "games": {
+    "assetto-corsa": {
+      "play_style": "continuous"
+    },
+    "ea-sports-fc-26": {
+      "play_style": "continuous"
+    },
+    "warframe": {
+      "play_style": "continuous"
+    },
+    "tom-clancy-s-rainbow-six-siege": {
+      "play_style": "continuous"
+    }
+  },
+  "planned": [],
+  "excluded_titles": [
+    "Hellblade: Senua's Sacrifice VR Edition"
+  ]
+}

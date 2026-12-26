@@ -64,9 +64,10 @@ snapshots remain recoverable through version control; they are not live measurem
 
 Keep explicit stable IDs when adding tracked games. Title-only records can render
 with a derived ID, but sync requires explicit unique IDs so renaming a game cannot
-break the join. Valid statuses: `playing`, `completed`, `paused`, `dropped`, `played`
-(default). Only personal status determines whether a game belongs in Currently
-Playing or History. Completing a game moves it into History; no duplication.
+break the join. Use `trialled`, `playing`, `paused`, `dropped`, `completed` or
+`want-to-play`. Existing `played` memories do not imply completion. Mark a
+trial in the record or set its status in games-manual.json to keep it out of
+the public archive. A launcher cannot establish intent from elapsed time.
 
 Optional personal fields: `platform`, `source`, `started`, `finished`, `played`,
 `label` (a personal phrase), `resume_note` (where to continue),
@@ -78,14 +79,12 @@ The shelf view displays these covers in a grid. The older numeric `rating` field
 supported for existing records, but personal labels are preferred.
 Provider/source is not shown repeatedly in public metadata.
 
-Dates accept `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. History groups by finished date,
-then remembered play date (`played`), then start date. Undated games stay in
-“earlier”. Last-played observations do not change the personal chronology.
-Missing dates/hours are omitted, not replaced with fake zeros. Known zero is valid.
-
-Year summaries count historical games in that group and sum their available total
-hours. “Hours recorded” describes those games' cumulative playtime, not an estimate
-of activity within that calendar year. This is not a per-session annual tracker.
+Dates accept `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. Only a completed
+playthrough with a known finish belongs in Year. A legacy game with both
+`status: "completed"` and `finished` supplies one completion unless already
+represented by a matching run. If converting a legacy game, include its original
+completion in the array. The generator flags conflicting dates for review.
+Never use last activity, hours, release dates or an approximate sort key as a finish.
 
 Detailed pages, screenshots, reviews, choices, and tags can later attach to these
 IDs. New supported fields should be added deliberately; the generator rejects
@@ -135,7 +134,7 @@ Inspection of this machine on 2026-09-26 found:
 - Ghost of Tsushima: local ID **2**, slug `ghost-of-tsushima`, mapped in the archive.
 - SOMA was **not present**. Its provider remains Lutris without an invented ID.
 - Elden Ring also exists locally (ID 1), but retains your explicit Steam mapping.
-  Totals from two providers are not added together.
+  The historical Lutris playtime is retained in `additional_hours`; Steam playtime is tracked separately and added to it.
 
 The Go CLI invokes a small embedded Python 3 script using the standard-library
 SQLite module. Python 3 is required for Lutris reads and the tests; the static site
@@ -234,3 +233,106 @@ playtimes. The year chart uses the archive's personal date groups, preserving
 approximate eras. The rating histogram counts assigned ratings, including zero,
 in half-star bins. Empty ratings remain empty. No chart library or external
 statistics service is loaded.
+
+The statistics use recorded personal years, not first-play dates or release years.
+`franchise` optionally groups a game into a named series; franchise averages
+include series with at least two rated entries. Favourite cover cards use the explicit `favorite` flag, independently of ratings
+and shelf status. Tied latest completion dates are shown together. Revisit counts require explicit history
+and are not inferred from playtime.
+
+Game quick views prioritise the cover, current rating, status and personal dates.
+`thoughts` holds a short reflection; existing `notes` are used when it is absent.
+`memory` is a separate recollection, and `favourite_moment` is optional. Empty
+sections are omitted. These fields are plain text and can contain line breaks.
+`developer` is optional supporting information; do not guess missing metadata.
+
+`journal_entry` can link to an existing local essay, for example
+`/essays/a-game-memory`. It adds a “View journal entry” link only when supplied.
+Use the actual essay slug. Screenshots or other saved images can use the existing
+`artifact` and `artifact_alt` fields, subject to the image review rules in AGENTS.md.
+A completion year never implies a first-play year; record `played` or `started`
+separately only when known.
+
+### Recording a replay
+
+Keep one game ID, rating and cover. Append playthroughs in chronological order.
+The most recent run supplies the current state unless manually overridden.
+The Witcher 3 has two known completions, without a known split of its total hours.
+
+```json
+"playthroughs": [
+  {"status": "completed", "finished": "2024"},
+  {"status": "completed", "finished": "2026"}
+]
+```
+
+Each run can include `started`, `finished`, `platform`, `edition`, `hours` and
+`notes`. Omit unknown values. Legacy `date` and `kind` are notes only. Two
+finishes in the same year remain separate entries. An undated completion stays
+out of the calendar. Tier and Hours use one record per game.
+
+Use `platform_hours` for cumulative totals by distinct platform. The tracked
+platform is the game’s `platform`. For each platform we take the greater of
+the launcher total, manual platform total and sum of its known run hours.
+The combined total is at least the existing cached total including
+`additional_hours`, or the sum of known run hours. Treat unnamed contributions
+as overlapping until a platform is known. Avoid adding a second copy of the
+same time under a different platform name. `year_hours` is a separate breakdown,
+never inferred from finishes. Use `estimated` for known historical estimates.
+
+See [records to review](GAME-REVIEW.md) for existing uncertain entries.
+
+The seven hardware notes live in `milestones` in `content/games.json`. Their names
+appear under the relevant year or remembered period, with specifications and
+memories inside a collapsed disclosure. They appear only in the unfiltered year
+view. A sort year orders approximate periods internally; the visible date remains
+approximate. A machine note does not assign every game in that year to that
+computer, and machine-only years do not affect gaming counts or the first recorded
+playing year. These notes use text only, not reference photographs of other machines.
+
+## Intentions
+
+`content/games-manual.json` is a manually maintained layer. Sync reads it to match
+planned games, but never writes it. Existing game IDs remain canonical; provider
+IDs stay in internal tracking data. No provider response establishes legal ownership:
+the imported collection records availability, and absent rows retain their last
+record and playtime observation.
+
+Games default to `finite`. Set `play_style` to `continuous` for a game without a finish line, `dropped`
+to stop carrying a game in the backlog, or `completed_at` to record a personal
+finish date (a year or month is fine). Existing ratings and notes remain in the
+human-owned game records. Existing completed statuses continue to work.
+
+```json
+{
+  "games": {
+    "assetto-corsa": {"play_style": "continuous"},
+    "a-story": {"completed_at": "2026-11"}
+  },
+  "planned": [{"id": "a-future-game", "title": "A future game"}]
+}
+```
+
+The example IDs above are illustrative. Add real plans to `planned` with a stable
+ID and title; no artwork or purchase is needed. `wanted: true` can also mark an
+untracked, undated record with no source or playtime. When sync matches a plan by
+provider mapping or title, it reuses its ID and its library record takes precedence
+over the planned stub. For differing provider titles, put an existing Steam or
+Lutris `tracking` mapping on the planned record to make the match explicit.
+
+Recent activity within 14 days can put unfinished games in Playing now.
+Completed games remain in history unless an actual replay is documented.
+Imported games with positive time are part of Played, even if their source
+file is games-backlog.json. Backlogged lists remaining unstarted library
+entries. Want to play lists separate plans. Recent activity alone does not
+supply a first play or completion date.
+
+Use `excluded_titles` in `games-manual.json` for games that should never be
+tracked. Sync matches these titles without case or surrounding whitespace,
+removes any existing imported record and statistics, and skips future imports.
+
+The optional `childhood` flag puts a game in the Childhood filter without changing
+its rating or inventing a date. `archived_copy` records a personal archival copy,
+separately from `ownership` and `format`. Use `unknown` when a copy is known but
+its play status is not. Existing `started`, `played`, `finished`, `playthroughs`,
+`notes`, `platform`, `favorite`, and tracked playtime fields remain optional.

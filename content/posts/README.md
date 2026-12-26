@@ -57,3 +57,29 @@ Your markdown content here...
 - `slug` (optional): URL slug (auto-generated from title if not provided)
 - `draft` (optional): Set to `true` for draft essays
 - `edition` (optional): Edition/version string
+
+## Margin notes and related memories
+
+Use ordinary Markdown footnotes for short author asides:
+
+```markdown
+The sentence the note belongs to.[^aside]
+
+[^aside]: A small aside, in the author's voice.
+```
+
+They remain normal footnotes without JavaScript. On wide screens they appear in
+the right margin; on phones and in quiet view they become inline disclosures.
+Keep important story details in the main text.
+
+A manually chosen closing section connects existing entries:
+
+```markdown
+## Related memories
+
+- [Another essay](/essays/another-essay/) — why it belongs here.
+```
+
+Use only genuine connections, verify destinations, and omit the section when
+nothing fits. Local links are adjusted for subdirectory builds. Keep footnote
+definitions after the closing section in the source.

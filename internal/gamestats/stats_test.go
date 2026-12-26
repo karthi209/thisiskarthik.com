@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"io"
 	"net/http"
 	"os"
@@ -47,6 +48,22 @@ func TestSteamMappingPrecisionAndFailures(t *testing.T) {
 	bad := &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) { return nil, io.ErrUnexpectedEOF })}
 	if _, err := FetchSteam(ctx, bad, SteamEndpoint, "super-secret", "123", nil); err == nil || strings.Contains(err.Error(), "super-secret") {
 		t.Fatal("transport error leaks key or disappeared")
+	}
+}
+
+func TestSteamLibraryRequestsAllFreeGameCategories(t *testing.T) {
+	client := &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
+		var params map[string]any
+		if err := json.Unmarshal([]byte(r.URL.Query().Get("input_json")), &params); err != nil {
+			t.Fatal(err)
+		}
+		if params["include_played_free_games"] != true || params["include_free_sub"] != true || params["skip_unvetted_apps"] != false {
+			t.Fatal("Steam request excludes free-game categories")
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"response":{"games":[{"appid":1,"name":"Free game","playtime_forever":50}]}}`)), Header: http.Header{}}, nil
+	})}
+	if _, err := FetchSteamLibrary(context.Background(), client, SteamEndpoint, "secret", "123"); err != nil {
+		t.Fatal(err)
 	}
 }
 

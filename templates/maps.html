@@ -1,0 +1,8 @@
+{{define "maps.html"}}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Madras Tramways — for later, when i forget</title>{{template "site-styles" .}}<link rel="icon" href="{{.BasePath}}favicon.png"></head>
+<body class="maps-page"><a class="skip-link" href="#main">Skip to content</a><div class="page-shell">{{template "site-header" .}}<main class="page-main archive-page" id="main">
+<p class="map-back"><a href="{{.BasePath}}maps/">← all maps</a></p><header class="section-header"><h1>Madras Tramways</h1><p class="section-deck">The electric tramway network, 1895–1953.</p></header>
+<div class="map-actions"><a href="{{.BasePath}}map-art/tramways.webp" download>Download image</a><a href="{{.BasePath}}map-art/tramways.pdf" download>Download PDF</a><a href="{{.BasePath}}map-art/tramways.svg" download>Download SVG</a><a href="{{.BasePath}}map-art/tramways.webp">Open full size</a></div>
+<figure class="map-plate"><img src="{{.BasePath}}map-art/tramways.webp" alt="Map of the historic Madras electric tramway network"></figure>
+<p class="map-notes">The routes span several decades. They did not all run at once. See <a href="https://madrasmusings.com/vol-27-no-21/metros-ancestor-remembered/">Madras Musings</a> and the <a href="https://kkv2025.blr1.cdn.digitaloceanspaces.com/GEN_144.pdf#page=21">1913 railway guide</a>. <a href="{{.BasePath}}photos/#architecture">Architecture photographs</a></p>
+{{template "site-footer" .}}</main></div></body></html>{{end}}

@@ -20,6 +20,8 @@
         <h1>photos</h1>
       </header>
       {{if .Years}}
+      <nav class="albums" aria-label="Photo albums" hidden></nav>
+      <script defer src="{{.BasePath}}js/albums.js"></script>
       <div class="timeline photo-archive" aria-label="Photo archive">
         {{range .Years}}
         <section class="timeline-year photo-year" aria-labelledby="photo-year-{{.Year}}">
@@ -29,7 +31,7 @@
             {{if .Name}}<h3>{{.Name}}</h3>{{end}}
             <ol class="photo-contact-sheet">
               {{range .Photos}}
-              <li>
+              <li data-photo="{{.Slug}}">
                 <a class="photo-print" href="{{$.BasePath}}photos/{{.Slug}}">
                   <img src="{{.Image}}" alt="{{.ImageAlt}}" loading="lazy" decoding="async">
                   <span class="photo-print-label">{{.Title}} {{if .Day}}<time datetime="{{.DateISO}}">{{.Day}}</time>{{end}}</span>

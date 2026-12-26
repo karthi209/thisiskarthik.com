@@ -1,20 +1,50 @@
 {{define "site-header"}}
   <header class="site-header">
     <div class="journal-identity">
+      <a class="horizon" href="{{.BasePath}}images/sierra-nevada-full.webp" aria-label="View the full painting, Among the Sierra Nevada, California" data-caption="Among the Sierra Nevada, California · Albert Bierstadt, 1868">
+        <img src="{{.BasePath}}images/sierra-nevada.webp" alt="Sunlight falling through clouds over a mountain lake, a waterfall and deer along the shore." width="2240" height="710">
+        <span>full view ↗</span>
+      </a>
       <a class="site-title" href="{{.BasePath}}" aria-label="for later, when i forget — by karthik">
+        <svg class="disk" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#ff8651" d="M1 1h26v2h2v2h2v26H1z"/>
+          <path fill="#191b1e" d="M6 1h18v12H6zM5 17h22v14H5z"/>
+          <path fill="#c1c2b8" d="M10 1h13v11H10z"/>
+          <path fill="#191b1e" d="M17 2h4v8h-4zM2 27h2v2H2zM28 27h2v2h-2z"/>
+          <path fill="#fff0cd" d="M6 18h20v13H6z"/>
+          <path stroke="#494743" d="M9 21.5h14m-14 3h11"/>
+          <path stroke="#e25936" stroke-width="3" d="M6 29.5h20"/>
+        </svg>
         <span class="masthead-name">for later, when i forget</span>
         <span class="masthead-byline">by karthik</span>
       </a>
     </div>
 
     <nav class="site-nav" aria-label="Journal">
-      <a href="{{.BasePath}}"{{if eq .PageType "home"}} aria-current="page"{{end}}>timeline</a>
-      <a href="{{.BasePath}}essays"{{if eq .PageType "essays"}} aria-current="page"{{end}}>essays</a>
+      <a href="{{.BasePath}}"{{if eq .PageType "home"}} aria-current="page"{{end}}>home</a>
+      <a href="{{.BasePath}}essays"{{if eq .PageType "essays"}} aria-current="page"{{else if eq .PageType "post"}} aria-current="location"{{end}}>essays</a>
       <a href="{{.BasePath}}games"{{if eq .PageType "games"}} aria-current="page"{{end}}>games</a>
       <a href="{{.BasePath}}books"{{if eq .PageType "books"}} aria-current="page"{{end}}>books</a>
       <a href="{{.BasePath}}photos"{{if eq .PageType "photos"}} aria-current="page"{{end}}>photos</a>
-      <a href="{{.BasePath}}about"{{if eq .PageType "about"}} aria-current="page"{{end}}>about</a>
+      <a href="{{.BasePath}}maps/"{{if eq .PageType "maps"}} aria-current="page"{{end}}>maps</a>
     </nav>
+    <details class="reading-tools">
+      <summary aria-label="Reading settings" title="Reading settings"><svg class="reading-settings-mark" viewBox="0 0 28 24" width="28" height="24" aria-hidden="true" focusable="false"><path d="M2 19 8 4l6 15M4 14h8M1 19h4m6 0h4"/><path class="reading-settings-lines" d="M18 7h8M18 12h6M18 17h8"/></svg></summary>
+      <section class="reading-panel" aria-label="Reading preferences">
+        <header class="reading-panel-header"><h2>Set the page</h2><button type="button" id="reading-close">Close</button></header>
+        <div class="reading-proof" aria-hidden="true"><span>for later, when i forget</span><p>A little space, a little ink.<br>The page should feel like yours.</p></div>
+        <fieldset class="reading-presets"><legend>Start with</legend><button type="button" data-reading-preset="book">Book</button><button type="button" data-reading-preset="compact">Compact</button><button type="button" data-reading-preset="large">Large print</button></fieldset>
+        <fieldset class="reading-themes"><legend>Light</legend><button type="button" data-reading-theme="light" aria-pressed="false">Light</button><button type="button" data-reading-theme="dark" aria-pressed="false">Dark</button><button type="button" data-reading-theme="auto" aria-pressed="false">Auto</button></fieldset>
+        <label class="reading-size-label" for="reading-size">Type size <output id="reading-size-value" for="reading-size"></output></label>
+        <input type="range" id="reading-size" min="16" max="26" step="1" value="20">
+        <div class="reading-measures">
+          <label for="reading-leading">Line spacing<select id="reading-leading"><option value="1.4">Close</option><option value="1.5" selected>Book</option><option value="1.7">Open</option></select></label>
+          <label for="reading-width">Text width<select id="reading-width"><option value="56">Narrow</option><option value="68" selected>Book</option><option value="80">Wide</option></select></label>
+        </div>
+        <label class="reading-quiet"><input type="checkbox" id="reading-focus"> Quiet view <span>hide menus and contents</span></label>
+        <footer class="reading-panel-footer"><button type="button" id="reading-reset">Reset</button><span id="reading-status" role="status">Saved on this device</span></footer>
+      </section>
+    </details>
   </header>
 {{end}}
 
@@ -30,7 +60,10 @@
 {{end}}
 
 {{define "site-styles"}}
-<link href="{{.BasePath}}css/site.css?v=26" rel="stylesheet" type="text/css">
+<link rel="preload" href="{{.BasePath}}fonts/ibm-plex-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+<script src="{{.BasePath}}js/preferences.js?v=1"></script>
+<script src="{{.BasePath}}js/reading.js?v=13" defer></script>
+<link href="{{.BasePath}}css/site.css?v=150" rel="stylesheet" type="text/css">
 {{end}}
 
 {{define "collection-rating"}}
@@ -41,4 +74,70 @@
 {{if .Rated}}<ol class="collection-rating-chart">
   {{range .Ratings}}<li aria-label="{{.Label}} stars: {{.Count}} ratings" title="{{.Label}} stars: {{.Count}} ratings"><span class="collection-rating-column" aria-hidden="true">{{if .Count}}<strong>{{.Count}}</strong>{{end}}<span class="collection-chart-bar" style="height: {{.Percent}}%"></span></span><span aria-hidden="true">{{.Label}}</span></li>{{end}}
 </ol>{{else}}<div class="collection-rating-empty"><span aria-hidden="true">☆☆☆☆☆</span><p>No ratings yet.</p><p>Your half-star ratings will appear here.</p></div>{{end}}
+{{end}}
+
+{{define "material-heart"}}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54Z"/></svg>{{end}}
+
+{{define "rating-hearts"}}<span class="rating-hearts" aria-hidden="true">{{range .}}<span class="rating-heart rating-heart--{{.}}">{{template "material-heart"}}<span class="rating-heart-fill">{{template "material-heart"}}</span></span>{{end}}</span>{{end}}
+
+{{define "game-heart-rating"}}
+{{if .Rating}}<span class="game-heart-rating" role="img" aria-label="My rating: {{.Rating}} out of 5 hearts">{{template "rating-hearts" .RatingStars}}</span>{{else}}<span class="shelf-quiet-note">Not rated yet</span>{{end}}
+{{end}}
+
+
+
+
+
+
+
+
+
+
+{{define "game-tier-badge"}}
+{{if .Grade}}<span class="game-tier game-tier--{{.Grade}}" title="{{.Grade}} — {{.Label}}"><span class="game-tier-letter">{{.Grade}}</span><span class="game-tier-label">{{.Label}}</span></span>{{else}}<span class="shelf-quiet-note">Not rated yet</span>{{end}}
+{{end}}
+
+{{define "collection-tier-chart"}}
+    <section class="collection-stat-chart" aria-labelledby="collection-ratings-heading">
+      <header class="rating-board-header">
+        <h3 id="collection-ratings-heading">Ratings</h3>
+        <span class="rating-board-total">{{.Rated}} {{if eq .Rated 1}}{{.RatingItem}}{{else}}{{.RatingUnit}}{{end}}</span>
+      </header>
+      {{if .Rated}}
+      {{$peak := 1}}{{range .Tiers}}{{if gt .Count $peak}}{{$peak = .Count}}{{end}}{{end}}
+      <ol class="game-ticket-chart" style="--peak: {{$peak}}">{{range .Tiers}}<li><button type="button" class="game-rating-filter rating-row" data-game-filter-rating="{{.Grade}}" aria-pressed="false" aria-label="{{.Grade}} — {{.Label}}: {{.Count}} {{if eq .Count 1}}{{$.RatingItem}}{{else}}{{$.RatingUnit}}{{end}}; filter collection" disabled><span class="rating-row-score">{{template "game-tier-badge" .}}</span><span class="rating-row-tokens" aria-hidden="true">{{range .Tokens}}<span class="rating-token"></span>{{end}}</span><strong class="rating-row-count" aria-hidden="true">{{.Count}}</strong></button></li>{{end}}</ol>
+      <p class="rating-token-key"><span class="rating-key-marker" aria-hidden="true"></span><span>1 {{.RatingItem}}</span></p>
+      {{else}}<p class="collection-chart-empty">No ratings yet.</p>{{end}}
+    </section>
+{{end}}
+
+
+{{define "collection-browser-controls"}}
+      <div class="game-browser-controls" hidden>
+        <div class="game-browser-toolbar">
+          <nav class="game-view-switch" aria-label="{{if eq .PageType "books"}}Reading shelves{{else}}Game collection{{end}}"><button type="button" class="is-active" data-game-scope="history" aria-pressed="true" title="{{if eq .PageType "books"}}Read{{else}}Past games{{end}}" aria-label="{{if eq .PageType "books"}}Read{{else}}Past games{{end}}">{{if eq .PageType "books"}}Read{{else}}Played{{end}}</button><button type="button" data-game-scope="backlog" aria-pressed="false" title="{{if eq .PageType "books"}}Want to read{{else}}Backlogged{{end}}" aria-label="{{if eq .PageType "books"}}Want to read{{else}}Backlogged{{end}}">{{if eq .PageType "books"}}Want to read{{else}}Backlogged{{end}}</button></nav>
+          <label class="game-search-label" for="game-search"><span class="sr-only">Search this collection</span><input type="search" id="game-search" placeholder="{{if eq .PageType "books"}}Search books{{else}}Search games{{end}}" autocomplete="off"></label>
+          <label class="game-arrange-label" for="game-arrange" title="{{if eq .PageType "books"}}Arrange books{{else}}Arrange games{{end}}"><span>Sort</span> <select id="game-arrange"><option value="years">Year</option><option value="rating">Tier</option>{{if ne .PageType "books"}}<option value="hours">Hours</option>{{end}}</select></label>
+        </div>
+        <div class="game-browser-selection">
+          {{if eq .PageType "books"}}<div class="shelf-tools" role="group" aria-label="Collection view">
+            <button type="button" data-layout="covers" aria-pressed="true">Covers</button>
+            <button type="button" data-layout="index" aria-pressed="false">Index</button>
+          </div>
+          <button type="button" class="shelf-pick">Pick one</button>{{end}}
+          <div class="game-filter-chips" aria-label="Active filters"></div><button type="button" class="game-filter-clear" title="Clear filters" aria-label="Clear filters" hidden>Clear</button><p class="game-result-count" role="status" aria-live="polite"></p></div>
+      </div>
+      <div id="game-browser-results" hidden></div>
+{{end}}
+
+{{define "threads"}}
+{{with .}}<aside class="threads" aria-label="Related entries">
+  {{range .}}<section>
+    <h3>{{.Title}}</h3>
+    <ul>{{range .Links}}<li><a href="{{.URL}}">
+      {{if .Cover}}<img src="{{.Cover}}" width="32" height="48" alt="" loading="lazy">{{end}}
+      <span><small>{{.Kind}}</small>{{.Title}}</span>
+    </a></li>{{end}}</ul>
+  </section>{{end}}
+</aside>{{end}}
 {{end}}

@@ -1,74 +1,44 @@
 {{define "home.html"}}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline';">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="For Later, When I Forget">
+  <meta name="description" content="Writing, games, photographs and maps.">
   <title>for later, when i forget</title>
   {{template "site-styles" .}}
   <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
   <link rel="alternate" type="application/rss+xml" href="{{.BasePath}}rss.xml" title="for later, when i forget">
 </head>
-<body class="diary-page">
-  <a class="skip-link" href="#main">Skip to the timeline</a>
+
+<body class="home-page">
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="page-shell">
     {{template "site-header" .}}
 
-    <main class="page-main timeline-page" id="main">
-      <header class="section-header timeline-intro">
-        <h1>timeline</h1>
-        <p class="section-deck">life, more or less in the order it happened.</p>
-      </header>
-
-      <section class="timeline" aria-label="Journal timeline">
-        {{if .Timeline}}
-          {{range .Timeline}}
-          <section class="timeline-year" aria-labelledby="year-{{.Year}}">
-            <h2 id="year-{{.Year}}"><span>{{.Year}}</span></h2>
-            <ol class="timeline-list">
-              {{range .Items}}
-              <li class="timeline-item timeline-item--{{.Kind}}">
-                <div class="timeline-date">
-                  <time datetime="{{.DateISO}}">
-                    <span class="timeline-month-marker">{{.Month}}</span>
-                    <span class="timeline-day">{{.Day}}</span>
-                    <span class="timeline-weekday">{{.WeekdayShort}}</span>
-                  </time>
-                </div>
-
-                <article class="timeline-note" data-archive-number="{{.ArchiveNo}}">
-                  {{if .Title}}<h3 class="timeline-entry-title">{{.Title}}</h3>{{end}}
-                  <div class="timeline-content">{{.Content}}</div>
-                  {{if or .TimeLabel .Mood .Tags}}
-                  <footer class="note-details">
-                    {{if .TimeLabel}}<span>{{.TimeLabel}}</span>{{end}}
-                    {{if .Mood}}<span>{{.Mood}}</span>{{end}}
-                    {{range .Tags}}<span>#{{.}}</span>{{end}}
-                  </footer>
-                  {{end}}
-                  {{if .Image}}
-                  <figure class="memory-image">
-                    <img src="{{.Image}}" alt="{{.ImageAlt}}" loading="lazy" decoding="async">
-                    {{if .ImageCaption}}<figcaption>{{.ImageCaption}}</figcaption>{{end}}
-                  </figure>
-                  {{end}}
-                </article>
-              </li>
-              {{end}}
-            </ol>
-          </section>
-          {{end}}
-          <p class="timeline-origin">the beginning</p>
-        {{else}}
-          <div class="empty-timeline">
-            <p>The timeline begins with the next thing worth remembering.</p>
-          </div>
-        {{end}}
-      </section>
-
+    <main class="page-main archive-page" id="main">
+      <h1 class="sr-only">for later, when i forget</h1>
+      <div class="front-page">
+        <section><h2><a href="{{.BasePath}}essays/">Recent essays</a></h2>
+          {{range .Essays}}<article><time datetime="{{.DateISO}}">{{.DateLabel}} · {{.ReadingTime}} min</time>
+          <h3><a href="{{$.BasePath}}essays/{{.Slug}}">{{.Title}}</a></h3>{{with .Description}}<p>{{.}}</p>{{end}}</article>{{end}}
+        </section>
+        {{if .Games}}<section><h2><a href="{{.BasePath}}games/">Playing now</a></h2>
+          {{range .Games}}<a class="front-game" href="{{$.BasePath}}games/#now-{{.ID}}">{{template "game-kpi-cover" .}}<span>{{.Title}}{{with .HoursLabel}}<small>{{.}}</small>{{end}}</span></a>{{end}}
+        </section>{{end}}
+        {{if .Photos}}<section class="front-prints"><h2><a href="{{.BasePath}}photos/">Photos</a></h2>
+          {{range .Photos}}<a href="{{$.BasePath}}photos/{{.Slug}}/"><img src="{{.Image}}" alt="{{.ImageAlt}}" loading="lazy"></a>{{end}}
+        </section>{{end}}
+        <section class="front-prints"><h2><a href="{{.BasePath}}maps/">Maps</a></h2>
+          <a href="{{.BasePath}}tamil-nadu-rail/"><img loading="lazy" src="{{.BasePath}}map-art/tamil-nadu-rail-preview.webp" alt="">Tamil Nadu railway map</a>
+          <a href="{{.BasePath}}chennai-transit/"><img loading="lazy" src="{{.BasePath}}map-art/chennai-preview.webp" alt="">The Chennai train map</a>
+          <a href="{{.BasePath}}madras-tramways/"><img loading="lazy" src="{{.BasePath}}map-art/tramways-preview.webp" alt="">Madras Tramways</a>
+        </section>
+      </div>
       {{template "site-footer" .}}
     </main>
   </div>

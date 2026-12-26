@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 
-if [ ! -f public/index.html ] || [ ! -f public/rss.xml ] || [ ! -f public/css/site.css ]; then
+if [ ! -f public/index.html ] || [ ! -f public/rss.xml ] || [ ! -f static/css/site.css ]; then
   echo "Generated site is missing required files." >&2
   exit 1
 fi
@@ -33,11 +33,13 @@ do
   fi
 done
 
-grep -q "@media (prefers-reduced-motion: reduce)" public/css/site.css
-grep -q "class=\"timeline\"" public/index.html
-grep -q '<h1>timeline</h1>' public/index.html
-grep -q "life, more or less in the order it happened" public/index.html
-grep -q 'class="timeline-origin">the beginning' public/index.html
+grep -q "@media (prefers-reduced-motion: reduce)" static/css/site.css
+grep -q 'class="front-page"' public/index.html
+grep -q 'aria-current="page">essays' public/essays/index.html
+if grep -Eq 'id="note-|class="timeline-index"|>timeline</a>' public/index.html; then
+  echo "Removed journal timeline leaked into Home." >&2
+  exit 1
+fi
 grep -q "for later, when i forget" public/index.html
 grep -q "masthead-byline\">by karthik" public/index.html
 grep -q "class=\"timeline essay-timeline\"" public/essays/index.html
@@ -57,10 +59,17 @@ grep -q 'src="/images/books/the-left-hand-of-darkness.webp"' public/books/index.
 test -s public/images/books/the-left-hand-of-darkness.webp
 test -s public/images/books/the-discovery-of-india.webp
 grep -q 'id="playing-heading"' public/games/index.html
-grep -q 'data-game-view="playtime"' public/games/index.html
+grep -q 'id="game-arrange"' public/games/index.html
 grep -q 'id="playtime-heading"' public/games/index.html
 grep -q 'js/collections.js' public/games/index.html
 test -s public/js/collections.js
+test -s public/js/reading.js
+test -s public/js/preferences.js
+grep -q 'js/reading.js.*defer' public/index.html
+grep -q '@view-transition' public/css/site.css
+test ! -e public/fonts/yinit.otf
+test ! -e public/fonts/yinit-initials.woff2
+grep -q 'js/reading.js' public/index.html
 grep -q 'class="game-year"' public/games/index.html
 grep -q 'id="games-year-2026"' public/games/index.html
 test -s public/images/games/elden-ring.jpg
@@ -69,18 +78,13 @@ test -s public/images/games/soma.webp
 grep -q 'class="photo-print"' public/photos/index.html
 test -s public/photos/stone-and-sky/index.html
 test -s public/images/photos/2021/11/stone-and-sky.webp
-grep -q "photo-figure img" public/css/site.css
-grep -q "height: auto" public/css/site.css
-grep -q 'data-archive-number="003"' public/index.html
-grep -q 'data-archive-number="001"' public/index.html
-grep -q "timeline-month-marker\">Jul" public/index.html
-grep -q "timeline-month-marker\">Feb" public/index.html
-grep -q "timeline-weekday\">thu" public/index.html
-grep -q "memory-image" public/css/site.css
+grep -q "photo-figure img" static/css/site.css
+grep -q "height: auto" static/css/site.css
+grep -q "memory-image" static/css/site.css
 grep -q "image_caption" content/journal/README.md
-grep -q "aspect-ratio: 4 / 3" public/css/site.css
-grep -q "@media (max-width: 620px)" public/css/site.css
-grep -q "grid-template-columns: 54px minmax(0, 1fr)" public/css/site.css
+grep -q "aspect-ratio: 4 / 3" static/css/site.css
+grep -q "@media (max-width: 620px)" static/css/site.css
+grep -q "grid-template-columns: 54px minmax(0, 1fr)" static/css/site.css
 
 if grep -RqiE 'timeline-colophon|❦' public templates --include='*.html'; then
   echo "Decorative colophon leftovers leaked into generated pages." >&2
@@ -132,7 +136,7 @@ if find public/css -maxdepth 1 -type f ! -name site.css | grep -q .; then
   exit 1
 fi
 
-if [ -f public/js/home.js ]; then
+if [ -f public/js/home.js ] || [ -f public/js/prints.js ]; then
   echo "Unused homepage script leaked into the generated site." >&2
   exit 1
 fi
@@ -157,7 +161,7 @@ if [ -d public/library ] || rg -qi 'href="[^"]*/library(?:/|\")|>library</a>|lib
   exit 1
 fi
 
-for font in ibm-plex-sans-regular.woff2 ibm-plex-sans-semibold.woff2 ibm-plex-mono-regular.woff2 ibm-plex-mono-italic.woff2; do
+for font in ibm-plex-sans-regular.woff2 ibm-plex-sans-semibold.woff2 ibm-plex-mono-regular.woff2 ibm-plex-mono-italic.woff2 source-serif-4-roman-variable.woff2 source-serif-4-italic-variable.woff2; do
   test -s "public/fonts/$font"
 done
 stylesheet=$(grep -oE 'css/site.css\?v=[0-9]+' templates/partials.html)

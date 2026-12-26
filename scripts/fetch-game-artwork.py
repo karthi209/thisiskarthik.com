@@ -27,6 +27,8 @@ ART_DIR = ROOT / "content/images/games"
 # against their Steam store entries; absent/ambiguous games are deliberately
 # omitted and listed after the run.
 REVIEWED_APP_IDS = {
+    "prey": 480490,
+    "the-invincible": 731040,
     "grand-theft-auto-vice-city": 12110,
     "grand-theft-auto-san-andreas": 12120,
     "max-payne": 12140,
@@ -39,6 +41,7 @@ REVIEWED_APP_IDS = {
     "crysis-3": 1282690,
     "call-of-duty-black-ops": 42700,
     "call-of-duty-black-ops-2": 202970,
+    "call-of-duty-black-ops-3": 311210,
     "mass-effect": 17460,
     "mass-effect-2": 24980,
     "far-cry-4": 298110,
@@ -49,12 +52,14 @@ REVIEWED_APP_IDS = {
     "elden-ring": 1245620,
     "ghost-of-tsushima": 2215430,
     "the-blood-of-dawnwalker": 3751260,
+    "the-last-of-us-part-i": 1888930,
+    "the-last-of-us-part-ii": 2531310,
 }
 
 EXISTING_ART = {
     "cyberpunk-2077": "cyberpunk-cover.jpg",
     "detroit-become-human": "detroit-cover.jpg",
-    "elden-ring": "elden-ring.jpg",
+    "elden-ring": "elden-ring-portrait.webp",
     "ghost-of-tsushima": "ghost-of-tsushima.jpg",
     "soma": "soma.jpg",
     "skyrim-special-edition": "skyrim-cover.jpg",

@@ -8,6 +8,23 @@
     "provider": "steam",
     "hours": 0
   },
+  "assassin-s-creed": {
+    "provider": "steam",
+    "hours": 2.95,
+    "last_played": "2026-12-26T07:51:28Z"
+  },
+  "assassin-s-creed-brotherhood": {
+    "provider": "steam",
+    "hours": 0
+  },
+  "assassin-s-creed-ii": {
+    "provider": "steam",
+    "hours": 0
+  },
+  "assassin-s-creed-revelations": {
+    "provider": "steam",
+    "hours": 0
+  },
   "assassins-creed-origins": {
     "provider": "steam",
     "hours": 1.48,
@@ -46,8 +63,8 @@
   },
   "bloodborne": {
     "provider": "lutris",
-    "hours": 6.45,
-    "last_played": "2026-11-03T09:59:01Z"
+    "hours": 41.76,
+    "last_played": "2026-12-26T15:15:29Z"
   },
   "call-of-duty-4-modern-warfare": {
     "provider": "snapshot",
@@ -61,6 +78,10 @@
     "provider": "snapshot",
     "hours": 11
   },
+  "call-of-duty-black-ops-3": {
+    "provider": "snapshot",
+    "hours": 12
+  },
   "call-of-duty-modern-warfare-2": {
     "provider": "snapshot",
     "hours": 12
@@ -71,8 +92,8 @@
   },
   "control-ultimate-edition": {
     "provider": "steam",
-    "hours": 0.5,
-    "last_played": "2026-08-29T17:39:14Z"
+    "hours": 13.78,
+    "last_played": "2026-11-28T09:37:53Z"
   },
   "crysis": {
     "provider": "snapshot",
@@ -91,9 +112,18 @@
     "hours": 63.95,
     "last_played": "2026-10-31T19:49:05Z"
   },
+  "days-gone": {
+    "provider": "steam",
+    "hours": 0.55,
+    "last_played": "2026-12-10T20:30:53Z"
+  },
   "dead-space": {
     "provider": "steam",
     "hours": 0
+  },
+  "dead-space-3": {
+    "provider": "snapshot",
+    "hours": 5
   },
   "detroit-become-human": {
     "provider": "steam",
@@ -111,9 +141,10 @@
     "last_played": "2026-07-10T14:51:53Z"
   },
   "elden-ring": {
-    "provider": "lutris",
-    "hours": 5.06,
-    "last_played": "2026-09-26T07:09:34Z"
+    "provider": "steam",
+    "hours": 1.83,
+    "additional_hours": 5.12,
+    "last_played": "2026-12-26T19:29:35Z"
   },
   "far-cry-4": {
     "provider": "snapshot",
@@ -125,8 +156,12 @@
   },
   "ghost-of-tsushima": {
     "provider": "lutris",
-    "hours": 54.87,
-    "last_played": "2026-10-31T17:51:39Z"
+    "hours": 55.3,
+    "last_played": "2026-11-09T19:38:10Z"
+  },
+  "god-of-war": {
+    "provider": "steam",
+    "hours": 0
   },
   "grand-theft-auto-iv-the-complete-edition": {
     "provider": "steam",
@@ -145,23 +180,24 @@
     "provider": "snapshot",
     "hours": 60
   },
+  "guild-wars-2": {
+    "provider": "steam",
+    "hours": 0.3,
+    "last_played": "2026-12-06T14:31:52Z"
+  },
   "hades": {
     "provider": "steam",
-    "hours": 0.8,
-    "last_played": "2026-09-26T09:10:51Z"
+    "hours": 5.7,
+    "last_played": "2026-11-28T09:12:10Z"
   },
   "harry-potter-sorcerers-stone": {
     "provider": "snapshot",
-    "hours": 30
+    "hours": 10
   },
   "hellblade": {
     "provider": "steam",
     "hours": 9.22,
     "last_played": "2026-09-20T06:55:12Z"
-  },
-  "hellblade-senua-s-sacrifice-vr-edition": {
-    "provider": "steam",
-    "hours": 0
   },
   "hitman-world-of-assassination": {
     "provider": "steam",
@@ -172,9 +208,10 @@
     "provider": "steam",
     "hours": 0
   },
-  "igi-2": {
-    "provider": "snapshot",
-    "hours": 30
+  "hollow-knight": {
+    "provider": "steam",
+    "hours": 0.6,
+    "last_played": "2026-11-25T20:17:52Z"
   },
   "iron-nest-heavy-turret-simulator": {
     "provider": "steam",
@@ -205,7 +242,7 @@
   },
   "max-payne": {
     "provider": "snapshot",
-    "hours": 11
+    "hours": 9
   },
   "metro-2033-redux": {
     "provider": "steam",
@@ -226,8 +263,8 @@
   },
   "no-mans-sky": {
     "provider": "steam",
-    "hours": 1.68,
-    "last_played": "2026-09-17T16:28:38Z"
+    "hours": 2.67,
+    "last_played": "2026-12-26T09:52:48Z"
   },
   "outer-wilds": {
     "provider": "steam",
@@ -238,6 +275,11 @@
     "hours": 0.18,
     "last_played": "2026-08-30T18:51:41Z"
   },
+  "prey": {
+    "provider": "lutris",
+    "hours": 2.64,
+    "last_played": "2026-12-06T15:07:45Z"
+  },
   "red-dead-redemption-2": {
     "provider": "steam",
     "hours": 70.9,
@@ -245,7 +287,8 @@
   },
   "resident-evil-2": {
     "provider": "steam",
-    "hours": 0
+    "hours": 0.3,
+    "last_played": "2026-11-22T17:31:03Z"
   },
   "resident-evil-4": {
     "provider": "steam",
@@ -257,13 +300,18 @@
   },
   "rise-of-the-tomb-raider": {
     "provider": "steam",
-    "hours": 6.1,
-    "last_played": "2026-09-19T11:26:27Z"
+    "hours": 7.07,
+    "last_played": "2026-12-25T13:04:03Z"
   },
   "shadow-of-the-tomb-raider": {
     "provider": "steam",
     "hours": 0.4,
     "last_played": "2026-09-25T05:43:53Z"
+  },
+  "sheepy-a-short-adventure": {
+    "provider": "steam",
+    "hours": 1.37,
+    "last_played": "2026-11-14T11:32:07Z"
   },
   "skyrim-special-edition": {
     "provider": "steam",
@@ -277,8 +325,8 @@
   },
   "soma": {
     "provider": "steam",
-    "hours": 4.05,
-    "last_played": "2026-11-01T12:13:59Z"
+    "hours": 8.7,
+    "last_played": "2026-12-23T06:58:16Z"
   },
   "stardew-valley": {
     "provider": "steam",
@@ -292,8 +340,23 @@
   },
   "the-blood-of-dawnwalker": {
     "provider": "lutris",
-    "hours": 9.5,
-    "last_played": "2026-11-01T14:38:13Z"
+    "hours": 14.04,
+    "last_played": "2026-11-15T08:58:19Z"
+  },
+  "the-invincible": {
+    "provider": "lutris",
+    "hours": 0.18,
+    "last_played": "2026-12-08T18:38:14Z"
+  },
+  "the-last-of-us-part-i": {
+    "provider": "lutris",
+    "hours": 18.18,
+    "last_played": "2026-11-22T10:13:59Z"
+  },
+  "the-last-of-us-part-ii": {
+    "provider": "lutris",
+    "hours": 5.1,
+    "last_played": "2026-11-27T18:11:44Z"
   },
   "the-outlast-trials": {
     "provider": "steam",
@@ -306,9 +369,9 @@
   },
   "the-witcher-3": {
     "provider": "steam",
-    "hours": 135.2,
+    "hours": 135.87,
     "additional_hours": 50,
-    "last_played": "2026-10-24T14:56:55Z"
+    "last_played": "2026-11-26T13:52:57Z"
   },
   "the-witcher-enhanced-edition": {
     "provider": "steam",
@@ -327,6 +390,11 @@
   },
   "tomb-raider": {
     "provider": "steam",
+    "hours": 11.58,
+    "last_played": "2026-12-24T17:37:13Z"
+  },
+  "tomb-raider-anniversary": {
+    "provider": "lutris",
     "hours": 0
   },
   "uncharted-legacy-of-thieves": {

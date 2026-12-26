@@ -23,7 +23,7 @@ func FetchSteamLibrary(ctx context.Context, client *http.Client, endpoint, key, 
 	if key == "" || steamID == "" {
 		return nil, fmt.Errorf("set STEAM_API_KEY and STEAM_ID")
 	}
-	params, _ := json.Marshal(map[string]any{"steamid": steamID, "include_appinfo": true, "include_played_free_games": true})
+	params, _ := json.Marshal(map[string]any{"steamid": steamID, "include_appinfo": true, "include_played_free_games": true, "include_free_sub": true, "skip_unvetted_apps": false})
 	u, err := url.Parse(endpoint)
 	if err != nil {
 		return nil, fmt.Errorf("invalid Steam endpoint")
@@ -77,7 +77,7 @@ func FetchSteam(ctx context.Context, client *http.Client, endpoint, key, steamID
 	if key == "" || steamID == "" {
 		return nil, fmt.Errorf("set STEAM_API_KEY and STEAM_ID; existing Steam stats preserved")
 	}
-	params, _ := json.Marshal(map[string]any{"steamid": steamID, "include_appinfo": false, "include_played_free_games": true, "appids_filter": ids})
+	params, _ := json.Marshal(map[string]any{"steamid": steamID, "include_appinfo": false, "include_played_free_games": true, "include_free_sub": true, "skip_unvetted_apps": false, "appids_filter": ids})
 	u, err := url.Parse(endpoint)
 	if err != nil {
 		return nil, fmt.Errorf("invalid Steam endpoint")

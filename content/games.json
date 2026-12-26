@@ -1,449 +1,692 @@
 {
   "games": [
     {
+      "childhood": true,
+      "id": "dx-ball",
+      "status": "played",
+      "title": "DX-Ball"
+    },
+    {
+      "archived_copy": "Optical disc",
+      "id": "blasphemous",
+      "status": "unknown",
+      "title": "Blasphemous"
+    },
+    {
+      "childhood": true,
+      "genre": "Platformer",
       "hoursNote": "playtime lost to history",
       "id": "icy-tower",
-      "portrait": "images/games/icy-tower-portrait.webp",
-      "status": "completed",
-      "title": "Icy Tower",
       "original_release": "2001-12-22",
       "original_release_source": "https://www.igdb.com/games/icy-tower/presskit",
-      "finished": "2006"
+      "played": "2006",
+      "playthroughs": [
+        {
+          "finished": "2006",
+          "status": "completed"
+        }
+      ],
+      "portrait": "images/games/icy-tower-portrait.webp",
+      "rating": 2.5,
+      "status": "completed",
+      "title": "Icy Tower"
     },
     {
       "approxYear": "2007",
+      "childhood": true,
+      "genre": "Platformer",
       "hoursNote": "playtime lost to history",
       "id": "glace",
+      "original_release": "2004",
+      "original_release_source": "https://www.gamespress.com/en-US/Spirit-of-Glace-reimagines-2004-cult-classic",
+      "playthroughs": [
+        {
+          "finished": "2007",
+          "status": "completed"
+        }
+      ],
       "portrait": "images/games/glace-portrait.webp",
+      "rating": 2.5,
       "sortYear": 2007,
       "status": "completed",
-      "title": "Glace",
-      "original_release": "2004",
-      "original_release_source": "https://www.gamespress.com/en-US/Spirit-of-Glace-reimagines-2004-cult-classic"
+      "title": "Glace"
     },
     {
-      "finished": "2007",
+      "childhood": true,
+      "genre": "Racing",
       "id": "midnight-racing",
-      "portrait": "images/games/midnight-racing-portrait.webp",
-      "status": "completed",
-      "title": "Midnight Racing",
       "original_release": "2000",
+      "original_release_note": "Only the release year is established.",
       "original_release_source": "https://gamefaqs.gamespot.com/pc/106647-midnight-racing/data",
-      "original_release_note": "Only the release year is established."
-    },
-    {
-      "finished": "2008",
-      "id": "dirt-track-racing-2",
-      "portrait": "images/games/dirt-track-racing-2-portrait.webp",
+      "played": "2007",
+      "playthroughs": [
+        {
+          "finished": "2007",
+          "status": "completed"
+        }
+      ],
+      "portrait": "images/games/midnight-racing-portrait.webp",
+      "rating": 1.5,
       "status": "completed",
-      "title": "Dirt Track Racing 2",
-      "original_release": "2002-09",
-      "original_release_source": "https://en.wikipedia.org/wiki/Dirt_Track_Racing_2",
-      "original_release_note": "Sources disagree on the day; September 2002 is established."
+      "title": "Midnight Racing"
     },
     {
-      "finished": "2009",
-      "hoursNote": "playtime lost to history",
+      "genre": "Racing",
+      "id": "dirt-track-racing-2",
+      "original_release": "2002-09",
+      "original_release_note": "Sources disagree on the day; September 2002 is established.",
+      "original_release_source": "https://en.wikipedia.org/wiki/Dirt_Track_Racing_2",
+      "played": "2008",
+      "playthroughs": [
+        {
+          "finished": "2008",
+          "status": "completed"
+        }
+      ],
+      "portrait": "images/games/dirt-track-racing-2-portrait.webp",
+      "rating": 2.5,
+      "status": "completed",
+      "title": "Dirt Track Racing 2"
+    },
+    {
+      "childhood": true,
+      "genre": "Action-adventure",
       "id": "harry-potter-sorcerers-stone",
+      "original_release": "2001-11",
+      "original_release_note": "Original PC game.",
+      "original_release_source": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(PC_video_game)",
+      "played": "2009",
+      "playthroughs": [
+        {
+          "finished": "2009",
+          "status": "completed"
+        }
+      ],
       "portrait": "images/games/harry-potter-sorcerers-stone-portrait.webp",
+      "rating": 2.5,
       "sortYear": 2009,
       "status": "completed",
-      "title": "Harry Potter and the Sorcerer's Stone",
-      "original_release": "2001-11",
-      "original_release_source": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(PC_video_game)",
-      "original_release_note": "Original PC game."
+      "title": "Harry Potter and the Sorcerer's Stone"
     },
     {
-      "finished": "2012",
+      "franchise": "Grand Theft Auto",
+      "genre": "Action-adventure",
       "id": "grand-theft-auto-vice-city",
-      "portrait": "images/games/grand-theft-auto-vice-city-portrait.webp",
-      "status": "completed",
-      "title": "Grand Theft Auto: Vice City",
       "original_release": "2002-10-29",
-      "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto:_Vice_City"
+      "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto:_Vice_City",
+      "played": "2012",
+      "playthroughs": [
+        {
+          "finished": "2012",
+          "status": "completed"
+        }
+      ],
+      "portrait": "images/games/grand-theft-auto-vice-city-portrait.webp",
+      "rating": 3,
+      "status": "completed",
+      "title": "Grand Theft Auto: Vice City"
     },
     {
       "finished": "2014",
+      "franchise": "Grand Theft Auto",
+      "genre": "Action-adventure",
       "id": "grand-theft-auto-san-andreas",
       "memory": "A friend gave me his CD after he had finished with it. I played it constantly for years.",
+      "original_release": "2004-10-26",
+      "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto:_San_Andreas",
       "portrait": "images/games/grand-theft-auto-san-andreas-portrait.webp",
+      "rating": 3.5,
       "source": "friend's CD",
       "status": "completed",
-      "title": "Grand Theft Auto: San Andreas",
-      "original_release": "2004-10-26",
-      "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto:_San_Andreas"
+      "title": "Grand Theft Auto: San Andreas"
     },
     {
-      "finished": "2014",
+      "genre": "FPS",
       "hoursNote": "playtime lost to history",
       "id": "igi-2",
-      "portrait": "images/games/igi-2-portrait.webp",
-      "sortYear": 2014,
-      "status": "completed",
-      "title": "IGI 2",
       "original_release": "2003-02",
+      "original_release_note": "Original release month; regional dates differ.",
       "original_release_source": "https://en.wikipedia.org/wiki/I.G.I.-2:_Covert_Strike",
-      "original_release_note": "Original release month; regional dates differ."
+      "played": "2014",
+      "portrait": "images/games/igi-2-portrait.webp",
+      "rating": 2.5,
+      "sortYear": 2014,
+      "status": "played",
+      "title": "IGI 2"
     },
     {
       "finished": "2014",
-      "hoursNote": "playtime lost to history",
+      "genre": "Third-person shooter",
       "id": "max-payne",
+      "original_release": "2001-07-25",
+      "original_release_source": "https://en.wikipedia.org/wiki/Max_Payne_(video_game)",
       "portrait": "images/games/max-payne-portrait.webp",
+      "rating": 3.5,
       "sortYear": 2014,
       "status": "completed",
-      "title": "Max Payne",
-      "original_release": "2001-07-25",
-      "original_release_source": "https://en.wikipedia.org/wiki/Max_Payne_(video_game)"
+      "title": "Max Payne"
     },
     {
-      "finished": "2018",
+      "franchise": "Grand Theft Auto",
+      "genre": "Action-adventure",
       "id": "grand-theft-auto-v",
-      "portrait": "images/games/grand-theft-auto-v-portrait.webp",
-      "status": "completed",
-      "title": "Grand Theft Auto V",
       "original_release": "2013-09-17",
-      "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_V"
+      "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_V",
+      "played": "2018",
+      "portrait": "images/games/grand-theft-auto-v-portrait.webp",
+      "rating": 3.5,
+      "status": "played",
+      "title": "Grand Theft Auto V"
     },
     {
       "finished": "2018",
+      "franchise": "Call of Duty",
+      "genre": "FPS",
       "id": "call-of-duty-4-modern-warfare",
-      "portrait": "images/games/call-of-duty-4-modern-warfare-portrait.webp",
-      "status": "completed",
-      "title": "Call of Duty 4: Modern Warfare",
       "original_release": "2007-11-05",
-      "original_release_source": "https://en.wikipedia.org/wiki/Call_of_Duty_4:_Modern_Warfare"
+      "original_release_source": "https://en.wikipedia.org/wiki/Call_of_Duty_4:_Modern_Warfare",
+      "portrait": "images/games/call-of-duty-4-modern-warfare-portrait.webp",
+      "rating": 3.5,
+      "status": "completed",
+      "title": "Call of Duty 4: Modern Warfare"
     },
     {
       "finished": "2018",
+      "franchise": "Call of Duty",
+      "genre": "FPS",
       "id": "call-of-duty-modern-warfare-2",
-      "portrait": "images/games/call-of-duty-modern-warfare-2-portrait.webp",
-      "status": "completed",
-      "title": "Call of Duty: Modern Warfare 2",
       "original_release": "2009-11-10",
-      "original_release_source": "https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_2"
+      "original_release_source": "https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_2",
+      "portrait": "images/games/call-of-duty-modern-warfare-2-portrait.webp",
+      "rating": 3.5,
+      "status": "completed",
+      "title": "Call of Duty: Modern Warfare 2"
     },
     {
       "finished": "2018",
+      "franchise": "Call of Duty",
+      "genre": "FPS",
       "id": "call-of-duty-modern-warfare-3",
-      "portrait": "images/games/call-of-duty-modern-warfare-3-portrait.webp",
-      "status": "completed",
-      "title": "Call of Duty: Modern Warfare 3",
       "original_release": "2011-11-08",
-      "original_release_source": "https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_3"
+      "original_release_source": "https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_3",
+      "portrait": "images/games/call-of-duty-modern-warfare-3-portrait.webp",
+      "rating": 3,
+      "status": "completed",
+      "title": "Call of Duty: Modern Warfare 3"
     },
     {
       "finished": "2018",
+      "franchise": "Crysis",
+      "genre": "FPS",
       "id": "crysis",
-      "portrait": "images/games/crysis-portrait.webp",
-      "status": "completed",
-      "title": "Crysis",
       "original_release": "2007-11-13",
-      "original_release_source": "https://www.igdb.com/games/crysis/presskit"
+      "original_release_source": "https://www.igdb.com/games/crysis/presskit",
+      "portrait": "images/games/crysis-portrait.webp",
+      "rating": 4,
+      "status": "completed",
+      "title": "Crysis"
     },
     {
       "finished": "2018",
+      "franchise": "Crysis",
+      "genre": "FPS",
       "id": "crysis-2",
-      "portrait": "images/games/crysis-2-portrait.webp",
-      "status": "completed",
-      "title": "Crysis 2",
       "original_release": "2011-03-22",
-      "original_release_source": "https://www.ea.com/news/ea-and-crytek-announce-crysis-2-multiplayer-demo"
+      "original_release_source": "https://www.ea.com/news/ea-and-crytek-announce-crysis-2-multiplayer-demo",
+      "portrait": "images/games/crysis-2-portrait.webp",
+      "rating": 3,
+      "status": "completed",
+      "title": "Crysis 2"
     },
     {
       "finished": "2018",
+      "franchise": "Crysis",
+      "genre": "FPS",
       "id": "crysis-3",
-      "portrait": "images/games/crysis-3-portrait.webp",
-      "status": "completed",
-      "title": "Crysis 3",
       "original_release": "2013-02-19",
-      "original_release_source": "https://www.gamespot.com/games/crysis-3/"
+      "original_release_source": "https://www.gamespot.com/games/crysis-3/",
+      "portrait": "images/games/crysis-3-portrait.webp",
+      "rating": 3,
+      "status": "completed",
+      "title": "Crysis 3"
     },
     {
       "finished": "2019",
+      "franchise": "Call of Duty",
+      "genre": "FPS",
       "id": "call-of-duty-black-ops",
-      "portrait": "images/games/call-of-duty-black-ops-portrait.webp",
-      "status": "completed",
-      "title": "Call of Duty: Black Ops",
       "original_release": "2010-11-09",
-      "original_release_source": "https://www.igdb.com/games/call-of-duty-black-ops/presskit"
+      "original_release_source": "https://www.igdb.com/games/call-of-duty-black-ops/presskit",
+      "portrait": "images/games/call-of-duty-black-ops-portrait.webp",
+      "rating": 4,
+      "status": "completed",
+      "title": "Call of Duty: Black Ops"
     },
     {
       "finished": "2019",
+      "franchise": "Call of Duty",
+      "genre": "FPS",
       "id": "call-of-duty-black-ops-2",
-      "portrait": "images/games/call-of-duty-black-ops-2-portrait.webp",
-      "status": "completed",
-      "title": "Call of Duty: Black Ops 2",
       "original_release": "2012-11-13",
-      "original_release_source": "https://www.activision.com/games/call-of-duty/call-of-duty-black-ops-2"
+      "original_release_source": "https://www.activision.com/games/call-of-duty/call-of-duty-black-ops-2",
+      "portrait": "images/games/call-of-duty-black-ops-2-portrait.webp",
+      "rating": 3.5,
+      "status": "completed",
+      "title": "Call of Duty: Black Ops 2"
     },
     {
+      "favorite": true,
+      "favorite_rank": 3,
       "finished": "2019",
+      "franchise": "Mass Effect",
+      "genre": "RPG",
       "id": "mass-effect",
-      "portrait": "images/games/mass-effect-portrait.webp",
-      "status": "completed",
-      "title": "Mass Effect",
       "original_release": "2007-11-20",
-      "original_release_source": "https://www.gamespot.com/articles/mass-effect-goes-critical-nov-20/1100-6177894/"
+      "original_release_source": "https://www.gamespot.com/articles/mass-effect-goes-critical-nov-20/1100-6177894/",
+      "portrait": "images/games/mass-effect-portrait.webp",
+      "rating": 5,
+      "status": "completed",
+      "title": "Mass Effect"
     },
     {
       "finished": "2019",
+      "franchise": "Mass Effect",
+      "genre": "RPG",
       "id": "mass-effect-2",
-      "portrait": "images/games/mass-effect-2-portrait.webp",
-      "status": "completed",
-      "title": "Mass Effect 2",
       "original_release": "2010-01-26",
-      "original_release_source": "https://en.wikipedia.org/wiki/Mass_Effect_2"
+      "original_release_source": "https://en.wikipedia.org/wiki/Mass_Effect_2",
+      "portrait": "images/games/mass-effect-2-portrait.webp",
+      "rating": 4,
+      "status": "completed",
+      "title": "Mass Effect 2"
     },
     {
       "finished": "2020",
+      "genre": "FPS",
       "id": "far-cry-4",
-      "portrait": "images/games/far-cry-4-portrait.webp",
-      "status": "completed",
-      "title": "Far Cry 4",
       "original_release": "2014-11-18",
-      "original_release_source": "https://blog.playstation.com/2014/11/18/far-cry-4-out-today-on-ps4-ps3/"
+      "original_release_source": "https://blog.playstation.com/2014/11/18/far-cry-4-out-today-on-ps4-ps3/",
+      "portrait": "images/games/far-cry-4-portrait.webp",
+      "rating": 3.5,
+      "status": "completed",
+      "title": "Far Cry 4"
     },
     {
       "finished": "2020",
+      "franchise": "Mass Effect",
+      "genre": "RPG",
       "id": "mass-effect-3",
-      "portrait": "images/games/mass-effect-3-portrait.webp",
-      "status": "completed",
-      "title": "Mass Effect 3",
       "original_release": "2012-03-06",
-      "original_release_source": "https://en.wikipedia.org/wiki/Mass_Effect_3"
+      "original_release_source": "https://en.wikipedia.org/wiki/Mass_Effect_3",
+      "portrait": "images/games/mass-effect-3-portrait.webp",
+      "rating": 3.5,
+      "status": "completed",
+      "title": "Mass Effect 3"
     },
     {
       "finished": "2020",
+      "franchise": "Battlefield",
+      "genre": "FPS",
       "id": "battlefield-2",
-      "portrait": "images/games/battlefield-2-portrait.webp",
-      "status": "completed",
-      "title": "Battlefield 2",
       "original_release": "2005-06-21",
-      "original_release_source": "https://en.wikipedia.org/wiki/Battlefield_2"
+      "original_release_source": "https://en.wikipedia.org/wiki/Battlefield_2",
+      "portrait": "images/games/battlefield-2-portrait.webp",
+      "rating": 3,
+      "status": "completed",
+      "title": "Battlefield 2"
     },
     {
       "finished": "2020",
+      "franchise": "Battlefield",
+      "genre": "FPS",
       "id": "battlefield-3",
-      "portrait": "images/games/battlefield-3-portrait.webp",
-      "status": "completed",
-      "title": "Battlefield 3",
       "original_release": "2011-10-25",
-      "original_release_source": "https://en.wikipedia.org/wiki/Battlefield_3"
+      "original_release_source": "https://en.wikipedia.org/wiki/Battlefield_3",
+      "portrait": "images/games/battlefield-3-portrait.webp",
+      "rating": 3,
+      "status": "completed",
+      "title": "Battlefield 3"
     },
     {
       "finished": "2020",
+      "genre": "Adventure",
       "id": "firewatch",
-      "portrait": "images/games/firewatch-portrait.webp",
-      "status": "completed",
-      "title": "Firewatch",
       "original_release": "2016-02-09",
-      "original_release_source": "https://en.wikipedia.org/wiki/Firewatch"
+      "original_release_source": "https://en.wikipedia.org/wiki/Firewatch",
+      "portrait": "images/games/firewatch-portrait.webp",
+      "rating": 3.5,
+      "status": "completed",
+      "title": "Firewatch"
     },
     {
       "finished": "2024",
+      "genre": "Action-adventure",
       "id": "red-dead-redemption-2",
       "label": "one of the greatest of all time",
+      "original_release": "2018-10-26",
+      "original_release_source": "https://en.wikipedia.org/wiki/Red_Dead_Redemption_2",
       "platform": "PC",
       "portrait": "images/games/red-dead-redemption-2-portrait.webp",
+      "rating": 4.5,
       "source": "Steam",
       "status": "completed",
       "title": "Red Dead Redemption 2",
       "tracking": {
         "app_id": 1174180,
         "provider": "steam"
-      },
-      "original_release": "2018-10-26",
-      "original_release_source": "https://en.wikipedia.org/wiki/Red_Dead_Redemption_2"
+      }
     },
     {
       "finished": "2026",
+      "genre": "Action-adventure",
       "id": "uncharted-legacy-of-thieves",
+      "original_release": "2016-05-10",
+      "original_release_note": "Original Uncharted 4 release, before the Legacy of Thieves collection.",
+      "original_release_source": "https://blog.playstation.com/2016/05/10/uncharted-4-a-thiefs-end-out-today-on-ps4/",
       "platform": "PC",
       "portrait": "images/games/uncharted-a-thiefs-end.webp",
+      "rating": 4.5,
       "source": "Steam",
       "status": "completed",
       "title": "Uncharted 4: A Thief's End",
       "tracking": {
         "app_id": 1659420,
         "provider": "steam"
-      },
-      "original_release": "2016-05-10",
-      "original_release_source": "https://blog.playstation.com/2016/05/10/uncharted-4-a-thiefs-end-out-today-on-ps4/",
-      "original_release_note": "Original Uncharted 4 release, before the Legacy of Thieves collection."
+      }
     },
     {
+      "favorite": true,
+      "favorite_rank": 1,
       "finished": "2026",
+      "genre": "RPG",
       "id": "the-witcher-3",
+      "original_release": "2015-05-19",
+      "original_release_source": "https://en.wikipedia.org/wiki/The_Witcher_3:_Wild_Hunt",
       "platform": "PC",
+      "playthroughs": [
+        {
+          "finished": "2024",
+          "status": "completed"
+        },
+        {
+          "finished": "2026",
+          "status": "completed"
+        }
+      ],
       "portrait": "images/games/the-witcher-3-portrait.webp",
+      "rating": 5,
       "source": "Steam",
       "status": "completed",
       "title": "The Witcher 3: Wild Hunt",
       "tracking": {
         "app_id": 292030,
         "provider": "steam"
-      },
-      "original_release": "2015-05-19",
-      "original_release_source": "https://en.wikipedia.org/wiki/The_Witcher_3:_Wild_Hunt"
+      }
     },
     {
       "finished": "2026",
+      "genre": "Action-adventure",
       "id": "hellblade",
+      "original_release": "2017-08-08",
+      "original_release_source": "https://en.wikipedia.org/wiki/Hellblade:_Senua%27s_Sacrifice",
       "platform": "PC",
       "portrait": "images/games/hellblade-portrait.webp",
+      "rating": 3.5,
       "source": "Steam",
       "status": "completed",
       "title": "Hellblade: Senua's Sacrifice",
       "tracking": {
         "app_id": 414340,
         "provider": "steam"
-      },
-      "original_release": "2017-08-08",
-      "original_release_source": "https://en.wikipedia.org/wiki/Hellblade:_Senua%27s_Sacrifice"
+      }
     },
     {
       "finished": "2026",
+      "genre": "Adventure",
       "id": "detroit-become-human",
       "imported": true,
+      "original_release": "2018-05-25",
+      "original_release_source": "https://en.wikipedia.org/wiki/Detroit:_Become_Human",
       "platform": "PC",
       "portrait": "images/games/detroit-cover.jpg",
+      "rating": 3.5,
       "source": "Steam",
       "status": "completed",
       "title": "Detroit: Become Human",
       "tracking": {
         "app_id": 1222140,
         "provider": "steam"
-      },
-      "original_release": "2018-05-25",
-      "original_release_source": "https://en.wikipedia.org/wiki/Detroit:_Become_Human"
+      }
     },
     {
       "approxYear": "2015",
+      "genre": "Survival horror",
       "id": "dead-space-3",
+      "original_release": "2013-02-05",
+      "original_release_source": "https://en.wikipedia.org/wiki/Dead_Space_3",
       "portrait": "images/games/dead-space-3-portrait.webp",
+      "rating": 2.5,
       "sortYear": 2015,
       "status": "played",
-      "title": "Dead Space 3",
-      "original_release": "2013-02-05",
-      "original_release_source": "https://en.wikipedia.org/wiki/Dead_Space_3"
+      "title": "Dead Space 3"
     },
     {
+      "childhood": true,
+      "genre": "Racing",
       "id": "road-rash",
       "memory": "Played on a friend's computer.",
-      "source": "friend's computer",
-      "status": "played",
-      "title": "Road Rash",
       "original_release_note": "The version is not recorded, so its release date is unverified.",
       "played": "2007",
-      "portrait": "images/games/road-rash-portrait.webp"
+      "playthroughs": [
+        {
+          "finished": "2007",
+          "status": "completed"
+        }
+      ],
+      "portrait": "images/games/road-rash-portrait.webp",
+      "rating": 3,
+      "source": "friend's computer",
+      "status": "completed",
+      "title": "Road Rash"
     },
     {
       "finished": "2026",
+      "genre": "Action-adventure",
       "id": "ghost-of-tsushima",
       "imported": true,
+      "original_release": "2020-07-17",
+      "original_release_source": "https://en.wikipedia.org/wiki/Ghost_of_Tsushima",
       "platform": "PC",
       "portrait": "images/games/ghost-of-tsushima.webp",
+      "rating": 4,
       "source": "Lutris",
       "status": "completed",
       "title": "Ghost of Tsushima",
       "tracking": {
         "game_id": 2,
         "provider": "lutris"
-      },
-      "original_release": "2020-07-17",
-      "original_release_source": "https://en.wikipedia.org/wiki/Ghost_of_Tsushima"
+      }
     },
     {
-      "id": "bloodborne",
+      "developer": "Treyarch",
+      "finished": "2019",
+      "franchise": "Call of Duty",
+      "genre": "FPS",
+      "id": "call-of-duty-black-ops-3",
+      "original_release": "2015-11-06",
+      "original_release_source": "https://www.activision.com/games/call-of-duty/call-of-duty-black-ops-3",
+      "portrait": "images/games/call-of-duty-black-ops-3-portrait.webp",
+      "rating": 3,
+      "status": "completed",
+      "title": "Call of Duty: Black Ops III"
+    },
+    {
+      "developer": "MrSuicideSheep",
+      "finished": "2026",
+      "genre": "Unknown",
+      "id": "sheepy-a-short-adventure",
+      "imported": true,
+      "original_release": "2024-02-06",
+      "original_release_source": "https://store.steampowered.com/app/1568400/",
+      "platform": "PC",
+      "portrait": "images/games/sheepy-a-short-adventure-portrait.webp",
+      "rating": 3,
+      "source": "Steam",
+      "status": "completed",
+      "title": "Sheepy: A Short Adventure",
+      "tracking": {
+        "app_id": 1568400,
+        "provider": "steam"
+      }
+    },
+    {
+      "developer": "Naughty Dog",
+      "finished": "2026",
+      "genre": "Action-adventure",
+      "id": "the-last-of-us-part-i",
+      "imported": true,
+      "journal_entry": "/essays/the-last-of-us-part-i-a-journey-worth-remembering/",
+      "original_release": "2022-09-02",
+      "original_release_note": "The standalone remake, before its PC port.",
+      "original_release_source": "https://www.playstation.com/en-us/games/the-last-of-us-part-i/",
+      "platform": "PC",
+      "portrait": "images/games/the-last-of-us-part-i-portrait.webp",
+      "rating": 4.5,
+      "source": "Lutris",
+      "status": "completed",
+      "thoughts": "I finally finished The Last of Us Part I, including the Left Behind DLC, and I think it's easily one of the best cinematic storytelling experiences I've had in gaming.",
+      "title": "The Last of Us Part I",
+      "tracking": {
+        "game_id": 7,
+        "provider": "lutris"
+      }
+    },
+    {
+      "genre": "Action-adventure",
+      "id": "god-of-war-iii-remastered",
+      "platform": "PS4",
+      "portrait": "images/games/god-of-war-iii-remastered-portrait.webp",
+      "source": "Disc",
+      "status": "playing",
+      "title": "God of War III Remastered"
+    },
+    {
+      "finished": "2026",
+      "genre": "Action-adventure",
+      "id": "tomb-raider",
+      "imported": true,
+      "original_release": "2013-03-05",
+      "original_release_note": "The 2013 reboot.",
+      "original_release_source": "https://en.wikipedia.org/wiki/Tomb_Raider_(2013_video_game)",
+      "platform": "PC",
+      "portrait": "images/games/tomb-raider-portrait.webp",
+      "rating": 4,
+      "source": "Steam",
+      "status": "completed",
+      "title": "Tomb Raider",
+      "tracking": {
+        "app_id": 203160,
+        "provider": "steam"
+      }
+    },
+    {
+      "id": "assassin-s-creed",
       "imported": true,
       "platform": "PC",
+      "portrait": "images/games/assassins-creed-portrait.webp",
+      "source": "Steam",
+      "status": "playing",
+      "title": "Assassin's Creed",
+      "tracking": {
+        "app_id": 15100,
+        "provider": "steam"
+      }
+    },
+    {
+      "archived_copy": "Optical disc",
+      "favorite": true,
+      "favorite_rank": 2,
+      "genre": "RPG",
+      "id": "bloodborne",
+      "imported": true,
+      "original_release": "2015-03-24",
+      "original_release_source": "https://en.wikipedia.org/wiki/Bloodborne",
+      "platform": "PC",
       "portrait": "images/games/bloodborne.webp",
+      "rating": 5,
       "source": "Lutris",
       "status": "playing",
       "title": "Bloodborne",
       "tracking": {
         "game_id": 5,
         "provider": "lutris"
-      },
-      "original_release": "2015-03-24",
-      "original_release_source": "https://en.wikipedia.org/wiki/Bloodborne"
+      }
     },
     {
-      "id": "cyberpunk-2077",
+      "genre": "RPG",
+      "id": "elden-ring",
       "imported": true,
+      "original_release": "2022-02-25",
+      "original_release_source": "https://www.fromsoftware.jp/ww/detail.html?csm=105",
       "platform": "PC",
-      "portrait": "images/games/cyberpunk-cover.jpg",
+      "portrait": "images/games/elden-ring-portrait.webp",
+      "rating": 4.5,
       "source": "Steam",
       "status": "playing",
-      "title": "Cyberpunk 2077",
+      "title": "Elden Ring",
       "tracking": {
-        "app_id": 1091500,
+        "app_id": 1245620,
         "provider": "steam"
-      },
-      "original_release": "2020-12-10",
-      "original_release_source": "https://en.wikipedia.org/wiki/Cyberpunk_2077"
+      }
     },
     {
-      "id": "grand-theft-auto-iv-the-complete-edition",
+      "genre": "Survival",
+      "id": "no-mans-sky",
       "imported": true,
+      "original_release": "2016-08-09",
+      "original_release_source": "https://en.wikipedia.org/wiki/No_Man%27s_Sky",
       "platform": "PC",
-      "portrait": "images/games/grand-theft-auto-iv-the-complete-edition-portrait.webp",
+      "portrait": "images/games/no-mans-sky-portrait.webp",
       "source": "Steam",
       "status": "playing",
-      "title": "Grand Theft Auto IV: The Complete Edition",
+      "title": "No Man's Sky",
       "tracking": {
-        "app_id": 12210,
+        "app_id": 275850,
         "provider": "steam"
-      },
-      "original_release": "2008-04-29",
-      "original_release_source": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_IV",
-      "original_release_note": "Original GTA IV release, before the Complete Edition."
+      }
     },
     {
-      "id": "kingdom-come-deliverance",
+      "genre": "Action-adventure",
+      "id": "rise-of-the-tomb-raider",
       "imported": true,
+      "original_release": "2015-11-10",
+      "original_release_source": "https://en.wikipedia.org/wiki/Rise_of_the_Tomb_Raider",
       "platform": "PC",
-      "portrait": "images/games/kingdom-come-deliverance-portrait.webp",
+      "portrait": "images/games/rise-of-the-tomb-raider-portrait.webp",
       "source": "Steam",
       "status": "playing",
-      "title": "Kingdom Come: Deliverance",
+      "title": "Rise of the Tomb Raider",
       "tracking": {
-        "app_id": 379430,
+        "app_id": 391220,
         "provider": "steam"
-      },
-      "original_release": "2018-02-13",
-      "original_release_source": "https://en.wikipedia.org/wiki/Kingdom_Come:_Deliverance"
+      }
     },
     {
+      "genre": "Survival horror",
       "id": "soma",
       "imported": true,
+      "original_release": "2015-09-22",
+      "original_release_source": "https://en.wikipedia.org/wiki/Soma_(video_game)",
       "platform": "PC",
       "portrait": "images/games/soma.webp",
+      "rating": 4,
       "source": "Steam",
       "status": "playing",
       "title": "SOMA",
       "tracking": {
         "app_id": 282140,
         "provider": "steam"
-      },
-      "original_release": "2015-09-22",
-      "original_release_source": "https://en.wikipedia.org/wiki/Soma_(video_game)"
-    },
-    {
-      "id": "the-blood-of-dawnwalker",
-      "imported": true,
-      "platform": "PC",
-      "portrait": "images/games/the-blood-of-dawnwalker-portrait.webp",
-      "source": "Lutris",
-      "status": "playing",
-      "title": "The Blood of Dawnwalker",
-      "tracking": {
-        "game_id": 4,
-        "provider": "lutris"
-      },
-      "original_release": "2026-09-03",
-      "original_release_source": "https://en.wikipedia.org/wiki/The_Blood_of_Dawnwalker"
+      }
     }
   ]
 }

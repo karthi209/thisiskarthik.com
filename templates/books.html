@@ -19,27 +19,28 @@
       <main class="games-paper archive-page" id="main">
         <header class="section-header games-intro collection-intro">
           <h1>books</h1>
+
         </header>
+        {{if .Reading}}<section class="games-section games-playing reading-slip collection-section collection-section--mint" aria-labelledby="reading-heading">
+          <h2 id="reading-heading"><span>reading now</span><small>{{len .Reading}} books</small></h2>
+          {{template "book-rows" .Reading}}
+        </section>{{end}}
         {{template "book-stats" .Stats}}
-        <nav class="book-shelf-nav" aria-label="Reading shelves">
-          <a href="#reading-heading">Currently reading</a>
-          <a href="#read-heading">Read</a>
-          <a href="#planned-heading">Want to read</a>
-        </nav>
-        <section class="games-section reading-slip collection-section collection-section--mint" aria-labelledby="reading-heading">
-          <h2 id="reading-heading"><span>Currently reading</span></h2>
-          {{if .Reading}}{{template "book-rows" .Reading}}{{else}}<p class="game-meta">Nothing recorded here just now.</p>{{end}}
-        </section>
-        <section class="games-section books-read collection-section collection-section--rose" aria-labelledby="read-heading">
-          <h2 id="read-heading"><span>Read</span></h2>
-          {{if .Read}}{{template "book-rows" .Read}}{{else}}<p class="game-meta">Nothing recorded here yet.</p>{{end}}
-        </section>
-        <section class="games-section books-planned collection-section collection-section--ochre" aria-labelledby="planned-heading">
-          <h2 id="planned-heading"><span>Want to read</span></h2>
-          {{if .Planned}}{{template "book-rows" .Planned}}{{else}}<p class="game-meta">Nothing planned just now.</p>{{end}}
+        {{with .Favorites}}<section class="book-picks"><h2>Favourites</h2>{{range .}}<a href="#book-{{.ID}}">{{.Title}} · {{.Author}}</a>{{end}}</section>{{end}}
+        <section class="game-collection" aria-labelledby="book-collection-heading">
+          <h2 id="book-collection-heading">Reading journal</h2>
+          {{template "collection-browser-controls" .}}
+          <div data-game-panel="years"><section class="games-section books-read collection-section collection-section--rose" aria-labelledby="read-heading">
+            <h2 id="read-heading"><span>Read</span></h2>
+            {{if .Read}}{{template "book-rows" .Read}}{{else}}<p class="game-meta">Nothing recorded here yet.</p>{{end}}
+          </section></div>
+          <div data-game-panel="backlog"><section class="games-section books-planned collection-section collection-section--blue" aria-labelledby="planned-heading">
+            <h2 id="planned-heading"><span>Want to read</span></h2>
+            {{if .Planned}}{{template "book-rows" .Planned}}{{else}}<p class="game-meta">Nothing planned just now.</p>{{end}}
+          </section></div>
         </section>
         {{template "site-footer" .}}
-      <script src="{{.BasePath}}js/collections.js?v=4"></script>
+      <script src="{{.BasePath}}js/collections.js?v=32"></script>
       </main>
     </div>
   </div>
@@ -48,50 +49,38 @@
 {{end}}
 
 {{define "book-rows"}}
-<ul class="collection-shelf book-shelf">
-  {{range .}}<li id="book-{{.ID}}">
+<ul class="collection-shelf book-shelf game-chronology-grid">
+  {{range .}}<li id="book-{{.ID}}" data-game-title="{{.Title}}" data-game-author="{{.Author}}" data-game-status="{{.Status}}" data-game-date="{{if .Finished}}{{.Finished}}{{else}}{{.Started}}{{end}}" data-game-rating="{{if .Rating}}{{.Rating}}{{end}}" data-game-tier="{{.Tier.Grade}}" data-game-tier-label="{{.Tier.Label}}" data-game-hours="">
     <details class="shelf-entry book-entry">
       <summary>
         {{if .CoverURL}}<span class="book-cover"><img src="{{.CoverURL}}" alt="Cover of {{.Title}}" loading="lazy" decoding="async"></span>{{else}}<span class="shelf-cover shelf-label">{{.Title}}</span>{{end}}
-        <span class="shelf-title">{{.Title}}</span><span class="book-author">{{.Author}}</span>
+        <span class="shelf-title">{{.Title}}</span><span class="book-author">{{.Author}}{{with .Edition}} · {{.}}{{end}}</span><span class="game-arranged-value" hidden></span>
+        <span class="game-hover-preview" aria-hidden="true"><strong>{{.Title}}</strong><span class="game-hover-status">{{.Author}}</span><span>{{template "game-tier-badge" .Tier}}</span>{{if .Notes}}<span class="game-hover-thoughts">{{.Notes}}</span>{{end}}</span>
       </summary>
-      <div class="shelf-notes">
-        <dl>{{template "collection-rating" .}}<div><dt>Author</dt><dd>{{.Author}}</dd></div><div><dt>Status</dt><dd class="collection-status">{{if eq .Status "planned"}}Planning to read{{else if eq .Status "reading"}}Currently reading{{else}}Finished reading{{end}}</dd></div>{{if .Started}}<div><dt>Started</dt><dd>{{.StartedLabel}}</dd></div>{{end}}{{if .Finished}}<div><dt>Finished</dt><dd>{{.FinishedLabel}}</dd></div>{{end}}{{if .Pages}}<div><dt>Pages</dt><dd>{{.Pages}}</dd></div>{{end}}</dl>
-        {{if .Notes}}<p>{{.Notes}}</p>{{else}}<p class="shelf-quiet-note">No notes written here yet.</p>{{end}}
-        <p class="collection-more-info"><a href="https://www.goodreads.com/search?q={{.Title | urlquery}}+{{.Author | urlquery}}" target="_blank" rel="noopener noreferrer">Find on Goodreads <span aria-hidden="true">↗</span><span class="collection-link-context"> (opens in a new tab)</span></a></p>
-      </div>
+      <div class="shelf-notes"><div class="game-entry-writing">
+        <p class="book-detail-author">{{.Author}}{{with .Edition}} · {{.}}{{end}}</p>
+        <dl class="game-verdict"><div><dt class="sr-only">My rating</dt><dd>{{template "game-tier-badge" .Tier}}</dd></div></dl>
+        <p class="game-entry-status"><span class="collection-status">{{if eq .Status "planned"}}Want to read{{else if eq .Status "reading"}}Reading now{{else}}Read{{end}}</span></p>
+        {{if .Notes}}<section class="game-personal-section"><h3>My notes</h3><p class="game-thoughts">{{.Notes}}</p></section>{{end}}
+        <dl class="game-play-history">{{if .Started}}<div><dt>Started</dt><dd>{{.StartedLabel}}</dd></div>{{end}}{{if .Finished}}<div><dt>Finished</dt><dd>{{.FinishedLabel}}</dd></div>{{end}}{{if .Pages}}<div><dt>Pages</dt><dd>{{.Pages}}</dd></div>{{end}}</dl>
+        <p class="collection-more-info"><a href="https://www.goodreads.com/search?q={{.Title | urlquery}}+{{.Author | urlquery}}" target="_blank" rel="noopener noreferrer">Find on Goodreads <span class="collection-link-context"> (opens in a new tab)</span></a></p>
+      {{template "threads" .Threads}}
+      </div></div>
     </details>
   </li>{{end}}
 </ul>
 {{end}}
 
 {{define "book-stats"}}
-<section class="collection-stats" aria-labelledby="book-stats-heading">
+<section class="collection-stats game-stats" aria-labelledby="book-stats-heading">
   <h2 id="book-stats-heading">My books</h2>
-  <dl class="collection-stat-totals">
-    <div><dt>Read</dt><dd>{{.Read}}</dd></div>
-    <div><dt>Reading</dt><dd>{{.Reading}}</dd></div>
-    <div><dt>Want to read</dt><dd>{{.Planned}}</dd></div>
-    <div><dt>Authors</dt><dd>{{.Authors}}</dd></div>
-    <div><dt>Rated</dt><dd>{{.Rated}}</dd></div>
-    <div><dt>Average rating</dt><dd>{{.AverageLabel}}</dd></div>
-    {{if .BooksWithPages}}<div><dt>Pages recorded</dt><dd>{{.PagesRead}}</dd></div>{{end}}
+  <dl class="collection-stat-totals game-kpi-totals">
+    <div><dt><span class="stat-label">Read</span></dt><dd>{{.Read}}</dd></div>
+    <div><dt><span class="stat-label">Reading</span></dt><dd>{{.Reading}}</dd></div>
+    <div><dt><span class="stat-label">Want to read</span></dt><dd>{{.Planned}}</dd></div>
+    <div><dt><span class="stat-label">Authors</span></dt><dd>{{.Authors}}</dd></div>
   </dl>
-  <div class="collection-stat-charts">
-    <section class="collection-stat-chart book-author-chart" aria-labelledby="book-authors-heading">
-      <h3 id="book-authors-heading">Authors on my shelves</h3>
-      {{if .AuthorCounts}}<ol class="collection-bar-chart">
-        {{range .AuthorCounts}}<li><span>{{.Label}}</span><span class="collection-chart-track" aria-hidden="true"><span class="collection-chart-bar" style="width: {{.Percent}}%"></span></span><strong aria-label="{{.Count}} books">{{.Count}}</strong></li>{{end}}
-      </ol>{{else}}<p class="collection-chart-empty">No authors recorded yet.</p>{{end}}
-    </section>
-    <section class="collection-stat-chart" aria-labelledby="book-ratings-heading">
-      <h3 id="book-ratings-heading">My ratings</h3>
-      {{template "ratings-distribution" .}}
-    </section>
-    {{if .Years}}<section class="collection-stat-chart" aria-labelledby="book-years-heading">
-      <h3 id="book-years-heading">Read by year</h3>
-      <ol class="collection-bar-chart">{{range .Years}}<li><span>{{.Label}}</span><span class="collection-chart-track" aria-hidden="true"><span class="collection-chart-bar" style="width: {{.Percent}}%"></span></span><strong aria-label="{{.Count}} books">{{.Count}}</strong></li>{{end}}</ol>
-    </section>{{end}}
-  </div>
+  {{if .BooksWithPages}}<p class="record-summary"><strong>{{.PagesRead}}</strong> pages recorded.</p>{{end}}
+  <div class="collection-stat-charts"{{if not .Rated}} hidden{{end}}>{{template "collection-tier-chart" .}}</div>
 </section>
 {{end}}

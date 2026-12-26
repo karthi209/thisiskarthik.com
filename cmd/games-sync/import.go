@@ -43,8 +43,37 @@ func reconcileLibraries(gamesPath, backlogPath string, old gamestats.Cache, prov
 		return nil, 0, 0, err
 	}
 
+	var manual struct {
+		ExcludedTitles []string         `json:"excluded_titles"`
+		Planned        []map[string]any `json:"planned"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(filepath.Dir(gamesPath), "games-manual.json")); err == nil {
+		if err := json.Unmarshal(raw, &manual); err != nil {
+			return nil, 0, 0, err
+		}
+	} else if !os.IsNotExist(err) {
+		return nil, 0, 0, err
+	}
+
+	excluded := map[string]bool{}
+	for _, title := range manual.ExcludedTitles {
+		excluded[normalizeTitle(title)] = true
+	}
+	filterRecords := func(records []map[string]any) []map[string]any {
+		kept := []map[string]any{}
+		for _, r := range records {
+			if !excluded[normalizeTitle(stringValue(r["title"]))] {
+				kept = append(kept, r)
+			}
+		}
+		return kept
+	}
+	archive.Games = filterRecords(archive.Games)
+	oldBacklog = filterRecords(oldBacklog)
+	manual.Planned = filterRecords(manual.Planned)
+
 	used, priorByTitle, priorByProvider := map[string]bool{}, map[string]map[string]any{}, map[string]map[string]any{}
-	for _, records := range [][]map[string]any{archive.Games, oldBacklog} {
+	for _, records := range [][]map[string]any{manual.Planned, archive.Games, oldBacklog} {
 		for _, r := range records {
 			used[stringValue(r["id"])] = true
 			priorByTitle[normalizeTitle(stringValue(r["title"]))] = r
@@ -59,6 +88,13 @@ func reconcileLibraries(gamesPath, backlogPath string, old gamestats.Cache, prov
 	selected := map[string]providerGame{}
 	for _, g := range providers {
 		key := normalizeTitle(g.Name)
+		if excluded[key] {
+			continue
+		}
+		// Lutris also tracks launchers; these are not games in the archive.
+		if g.Provider == "lutris" && key == normalizeTitle("Epic Games Store") {
+			continue
+		}
 		previous, ok := selected[key]
 		steamWins := g.Provider == "steam" && previous.Provider != "steam"
 		sameProviderNewer := g.Provider == previous.Provider && (g.LastPlayed > previous.LastPlayed || (g.LastPlayed == previous.LastPlayed && g.Hours > previous.Hours))
@@ -75,11 +111,14 @@ func reconcileLibraries(gamesPath, backlogPath string, old gamestats.Cache, prov
 	completed, completedByTitle, completedByProvider := []map[string]any{}, map[string]map[string]any{}, map[string]map[string]any{}
 	next := gamestats.Cache{}
 	for _, r := range archive.Games {
-		if stringValue(r["status"]) != "completed" {
+		if !curatedHistory(r) {
 			// Personal memories without provider mappings survive library refreshes.
 			if _, tracked := r["tracking"]; !tracked && r["imported"] != true {
 				completed = append(completed, r)
-                completedByTitle[normalizeTitle(stringValue(r["title"]))] = r
+				completedByTitle[normalizeTitle(stringValue(r["title"]))] = r
+				if stat, ok := old[stringValue(r["id"])]; ok {
+					next[stringValue(r["id"])] = stat
+				}
 			}
 			continue
 		}
@@ -131,12 +170,38 @@ func reconcileLibraries(gamesPath, backlogPath string, old gamestats.Cache, prov
 		r["imported"] = true
 		r["tracking"] = providerTracking(g)
 		next[id] = providerStatWithExisting(g, old[id])
-		if belongsInProviderBacklog(g, cutoff) {
+		if curatedHistory(r) {
+			active = append(active, r)
+		} else if belongsInProviderBacklog(g, cutoff) {
 			delete(r, "status")
 			backlog = append(backlog, r)
 		} else {
 			r["status"] = providerStatus(g, cutoff)
 			active = append(active, r)
+		}
+	}
+	// A missing provider row can mean uninstalling or temporarily losing access.
+	// Retain the last record and observation instead of erasing personal history.
+	retained := map[string]bool{}
+	for _, records := range [][]map[string]any{active, backlog} {
+		for _, r := range records {
+			retained[stringValue(r["id"])] = true
+		}
+	}
+	for _, records := range [][]map[string]any{archive.Games, oldBacklog} {
+		for _, r := range records {
+			id := stringValue(r["id"])
+			if retained[id] {
+				continue
+			}
+			retained[id] = true
+			if !curatedHistory(r) && stringValue(r["status"]) == "playing" {
+				delete(r, "status")
+			}
+			backlog = append(backlog, r)
+			if stat, ok := old[id]; ok {
+				next[id] = stat
+			}
 		}
 	}
 	archive.Games = active
@@ -150,6 +215,20 @@ func reconcileLibraries(gamesPath, backlogPath string, old gamestats.Cache, prov
 		return nil, 0, 0, err
 	}
 	return next, len(active) - len(completed), len(backlog), nil
+}
+
+// A provider can refresh hours, but cannot replace a curated state or run.
+func curatedHistory(r map[string]any) bool {
+	if r["playthroughs"] != nil || r["finished"] != nil {
+		return true
+	}
+	switch stringValue(r["status"]) {
+	case "paused", "dropped", "trialled", "completed", "want-to-play", "wanted", "unknown":
+		return true
+	case "playing", "played":
+		return r["imported"] != true
+	}
+	return false
 }
 
 func providerTracking(g providerGame) map[string]any {
@@ -167,6 +246,13 @@ func providerStat(g providerGame) gamestats.Stat {
 }
 func providerStatWithExisting(g providerGame, old gamestats.Stat) gamestats.Stat {
 	s := providerStat(g)
+	// Providers may temporarily return a lower or missing lifetime total.
+	if old.Provider == s.Provider && old.Hours != nil && (s.Hours == nil || *old.Hours > *s.Hours) {
+		s.Hours = old.Hours
+	}
+	if old.LastPlayed > s.LastPlayed {
+		s.LastPlayed = old.LastPlayed
+	}
 	s.AdditionalHours = old.AdditionalHours
 	return s
 }

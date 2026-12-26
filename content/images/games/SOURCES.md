@@ -5,6 +5,11 @@ Artwork belongs to the respective game publishers. No runtime hotlinks.
 
 - A Plague Tale: Innocence: https://cdn.akamai.steamstatic.com/steam/apps/752590/library_600x900.jpg
 - Alan Wake: https://cdn.akamai.steamstatic.com/steam/apps/108710/library_600x900.jpg
+- Assassin's Creed: https://www.steamgriddb.com/grid/123802
+- Assassin's Creed Brotherhood: https://cdn.akamai.steamstatic.com/steam/apps/48190/library_600x900.jpg
+- Assassin's Creed II: https://cdn.akamai.steamstatic.com/steam/apps/33230/library_600x900.jpg
+- Assassin's Creed Revelations: https://www.steamgriddb.com/game/1760
+- Tomb Raider: Anniversary: https://cdn.akamai.steamstatic.com/steam/apps/8000/library_600x900.jpg
 - Assassin's Creed Origins: https://cdn.akamai.steamstatic.com/steam/apps/582160/library_600x900.jpg
 - Assassin's Creed Unity: https://cdn.akamai.steamstatic.com/steam/apps/289650/library_600x900.jpg
 - Assetto Corsa: https://cdn.akamai.steamstatic.com/steam/apps/244210/library_600x900.jpg
@@ -29,7 +34,7 @@ Artwork belongs to the respective game publishers. No runtime hotlinks.
 - Dirt Track Racing 2: https://images.launchbox-app.com/e34886e0-8252-449f-933c-c662930bca00.jpg
 - Disco Elysium: https://cdn.akamai.steamstatic.com/steam/apps/632470/library_600x900.jpg
 - EA SPORTS FC™ 26: https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3405690/2d96aa1b06e453cd62dae9029d412f19e61932c3/header.jpg
-- Elden Ring: existing local Steam promotional art
+- Elden Ring: https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900.jpg
 - Far Cry 4: https://cdn.akamai.steamstatic.com/steam/apps/298110/library_600x900.jpg
 - Firewatch: https://cdn.akamai.steamstatic.com/steam/apps/383870/library_600x900.jpg
 - Ghost of Tsushima: existing local Steam promotional art
@@ -42,7 +47,6 @@ Artwork belongs to the respective game publishers. No runtime hotlinks.
 - Hades: https://cdn.akamai.steamstatic.com/steam/apps/1145360/library_600x900.jpg
 - Harry Potter and the Sorcerer's Stone: https://images.launchbox-app.com/r2_67bad026-bea4-45be-a35f-a3542524dc8f.jpg
 - Hellblade: Senua's Sacrifice: https://cdn.akamai.steamstatic.com/steam/apps/414340/library_600x900.jpg
-- Hellblade: Senua's Sacrifice VR Edition: https://cdn.akamai.steamstatic.com/steam/apps/747350/library_600x900.jpg
 - Hogwarts Legacy: https://cdn.akamai.steamstatic.com/steam/apps/990080/library_600x900.jpg
 - IGI 2: https://images.launchbox-app.com/r2_e9ca9d53-03fd-40cb-916f-183b13c4a567.png
 - IRON NEST: Heavy Turret Simulator: https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2950790/e6c9e990560078611472e5dab98e79a405ed33f4/header.jpg
@@ -73,6 +77,8 @@ Artwork belongs to the respective game publishers. No runtime hotlinks.
 - Subnautica: https://cdn.akamai.steamstatic.com/steam/apps/264710/library_600x900.jpg
 - The Blood of Dawnwalker: https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3751260/9a83d0fa47c662298e15a989ff142fb5c0fda5c7/header_alt_assets_0.jpg
 - The Elder Scrolls V: Skyrim Special Edition: existing local Steam promotional art
+- The Last of Us Part I: https://cdn.akamai.steamstatic.com/steam/apps/1888930/library_600x900_2x.jpg
+- The Last of Us Part II: https://cdn.akamai.steamstatic.com/steam/apps/2531310/library_600x900_2x.jpg
 - The Outlast Trials: https://cdn.akamai.steamstatic.com/steam/apps/1304930/library_600x900.jpg
 - The Witcher 2: Assassins of Kings Enhanced Edition: https://cdn.akamai.steamstatic.com/steam/apps/20920/library_600x900.jpg
 - The Witcher 3: Wild Hunt: https://cdn.akamai.steamstatic.com/steam/apps/292030/library_600x900.jpg
@@ -85,3 +91,13 @@ Artwork belongs to the respective game publishers. No runtime hotlinks.
 - Warframe: https://cdn.akamai.steamstatic.com/steam/apps/230410/library_600x900.jpg
 
 - Road Rash (Windows 95 front cover): https://i.pinimg.com/originals/95/3d/c1/953dc17cc55f5bba393c21ecf428dca3.jpg — reviewed cover artwork, normalized and stripped for the local WebP.
+- Call of Duty: Black Ops III: https://cdn.akamai.steamstatic.com/steam/apps/311210/library_600x900.jpg
+
+- Sheepy: A Short Adventure: https://cdn.akamai.steamstatic.com/steam/apps/1568400/library_600x900.jpg — visually reviewed official cover; orientation normalized and metadata stripped.
+- Hollow Knight: https://cdn.akamai.steamstatic.com/steam/apps/367520/library_600x900.jpg
+- Days Gone: https://cdn.akamai.steamstatic.com/steam/apps/1259420/library_600x900.jpg
+- God of War: https://cdn.akamai.steamstatic.com/steam/apps/1593500/library_600x900.jpg
+- Guild Wars 2: https://cdn.akamai.steamstatic.com/steam/apps/1284210/library_600x900.jpg
+- The Invincible: https://cdn.akamai.steamstatic.com/steam/apps/731040/library_600x900.jpg
+- Prey: https://cdn.akamai.steamstatic.com/steam/apps/480490/library_600x900.jpg
+- God of War III Remastered (PS4): https://image.api.playstation.com/vulcan/img/rnd/202010/2917/lVPrvW9AyMplvmdXsJmcHoLz.png — PlayStation Store portrait, resized and stripped of metadata.

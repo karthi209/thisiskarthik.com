@@ -26,6 +26,7 @@
           <a class="photo-original" href="{{.Photo.Image}}" aria-label="Open full-size image: {{.Photo.Title}}"><img src="{{.Photo.Image}}" alt="{{.Photo.ImageAlt}}" decoding="async"></a>
           {{if .Photo.Caption}}<figcaption>{{.Photo.Caption}}</figcaption>{{end}}
         </figure>
+      {{template "threads" .Photo.Threads}}
       </article>
       {{template "site-footer" .}}
     </main>

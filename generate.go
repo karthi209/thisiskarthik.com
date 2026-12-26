@@ -2,10 +2,15 @@ package main
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io/fs"
 	"math"
 	"net/url"
@@ -21,6 +26,9 @@ import (
 	"for-later-when-i-forget/internal/gamestats"
 	"for-later-when-i-forget/internal/imageprivacy"
 
+	"github.com/tdewolff/minify/v2"
+	"github.com/tdewolff/minify/v2/css"
+	"github.com/tdewolff/minify/v2/js"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/parser"
@@ -28,7 +36,215 @@ import (
 )
 
 // Game records are manually maintained; nil hours and ratings mean unknown.
+// Date and Kind retain older play notes. Neither implies a completion.
+type Playthrough struct {
+	Date     string   `json:"date,omitempty"`
+	Kind     string   `json:"kind,omitempty"`
+	Started  string   `json:"started,omitempty"`
+	Finished string   `json:"finished,omitempty"`
+	Status   string   `json:"status,omitempty"`
+	Platform string   `json:"platform,omitempty"`
+	Edition  string   `json:"edition,omitempty"`
+	Hours    *float64 `json:"hours,omitempty"`
+	Notes    string   `json:"notes,omitempty"`
+	Replay   bool     `json:"-"`
+}
+
+func (p Playthrough) Label() string {
+	if p.Finished != "" {
+		return gameDateLabel(p.Finished)
+	}
+	if p.Date != "" {
+		return gameDateLabel(p.Date)
+	}
+	return gameDateLabel(p.Started)
+}
+func (p Playthrough) StartedLabel() string { return gameDateLabel(p.Started) }
+func (p Playthrough) Duration() string {
+	if p.Hours == nil {
+		return ""
+	}
+	return formatPlaytime(*p.Hours)
+}
+func (p Playthrough) Heading() string {
+	if p.Status == "completed" {
+		if p.Replay {
+			return "Completed replay"
+		}
+		return "Completed"
+	}
+	if p.Kind != "" {
+		return p.Kind
+	}
+	return p.Status
+}
+
+type Completion struct {
+	ID, Title, Finished, Target string
+	Replay                      bool
+}
+type CompletionYear struct {
+	Year    string
+	Entries []Completion
+}
+
+// The archive keeps partial memories, while the Year index only contains dated finishes.
+func (data GamesPageData) CompletionYears() []CompletionYear {
+	var entries []Completion
+	seen := map[string]bool{}
+	shelves := [][]Game{data.Undated, data.Dropped, data.OpenEnded, data.Backlog, data.Playing, data.Wanted}
+	for _, year := range data.Years {
+		shelves = append(shelves, year.Games)
+	}
+	for _, shelf := range shelves {
+		for _, g := range shelf {
+			if seen[g.ID] {
+				continue
+			}
+			seen[g.ID] = true
+			target := g.DisplayID
+			if target == "" {
+				target = "game-" + g.ID
+			}
+			for _, p := range g.Playthroughs {
+				if p.Status == "completed" && p.Finished != "" {
+					entries = append(entries, Completion{g.ID, g.Title, p.Finished, target, p.Replay})
+				}
+			}
+		}
+	}
+	sort.SliceStable(entries, func(i, j int) bool {
+		a, b := entries[i], entries[j]
+		if a.Finished == b.Finished {
+			return a.Title < b.Title
+		}
+		return a.Finished > b.Finished
+	})
+	var years []CompletionYear
+	for _, e := range entries {
+		year := e.Finished[:4]
+		if len(years) == 0 || years[len(years)-1].Year != year {
+			years = append(years, CompletionYear{Year: year})
+		}
+		y := &years[len(years)-1]
+		y.Entries = append(y.Entries, e)
+	}
+	return years
+}
+
+func normalizeRuns(g *Game) error {
+	// A legacy finished date is a single explicit completion. Never infer one from a launch.
+	matched := false
+	hasCompletion := false
+	for i := range g.Playthroughs {
+		p := &g.Playthroughs[i]
+		switch p.Status {
+		case "":
+			if p.Kind != "First play" && p.Kind != "Replay" {
+				return fmt.Errorf("%s: missing playthrough status", g.ID)
+			}
+		case "trialled", "playing", "paused", "dropped", "completed", "want-to-play":
+		default:
+			return fmt.Errorf("%s: invalid playthrough status", g.ID)
+		}
+		for _, v := range []string{p.Started, p.Finished, p.Date} {
+			if _, err := gameDate(v); err != nil {
+				return fmt.Errorf("%s: %w", g.ID, err)
+			}
+		}
+		n := min(len(p.Started), len(p.Finished))
+		if p.Started[:n] > p.Finished[:n] || p.Hours != nil && *p.Hours < 0 {
+			return fmt.Errorf("%s: invalid playthrough dates or hours", g.ID)
+		}
+		if p.Finished != "" && p.Status != "completed" {
+			return fmt.Errorf("%s: review finish on an incomplete playthrough", g.ID)
+		}
+		if p.Status == "completed" {
+			hasCompletion = true
+		}
+		if p.Status == "completed" && p.Finished == "" {
+			fmt.Fprintf(os.Stderr, "review %s: completed playthrough has no completion year\n", g.ID)
+		}
+		if p.Status == "completed" && p.Finished == g.Finished {
+			matched = true
+		}
+	}
+	if g.Status == "completed" && !matched {
+		if g.Finished == "" && hasCompletion {
+			// Explicit runs supply the dates.
+		} else if g.Finished == "" {
+			fmt.Fprintf(os.Stderr, "review %s: completion has no date\n", g.ID)
+		} else {
+			for _, p := range g.Playthroughs {
+				if p.Status == "completed" {
+					return fmt.Errorf("%s: reconcile legacy finish with playthroughs", g.ID)
+				}
+			}
+			g.Playthroughs = append([]Playthrough{{Status: "completed", Started: g.Started, Finished: g.Finished}}, g.Playthroughs...)
+		}
+	} else if g.Finished != "" && !matched {
+		fmt.Fprintf(os.Stderr, "review %s: finish without completed status\n", g.ID)
+	}
+	var first string
+	for i := range g.Playthroughs {
+		p := &g.Playthroughs[i]
+		if p.Status != "completed" || p.Finished == "" {
+			continue
+		}
+		if first == "" || p.Finished < first {
+			first = p.Finished
+		}
+	}
+	seen := false
+	for i := range g.Playthroughs {
+		p := &g.Playthroughs[i]
+		if p.Status != "completed" || p.Finished == "" {
+			continue
+		}
+		p.Replay = p.Kind == "Replay" || p.Finished != first || seen
+		if p.Finished == first {
+			seen = true
+		}
+	}
+	return nil
+}
+
+type GameArchiveItem struct {
+	Kind  string `json:"kind"`
+	Title string `json:"title,omitempty"`
+	Text  string `json:"text,omitempty"`
+	File  string `json:"file,omitempty"`
+	Alt   string `json:"alt,omitempty"`
+	URL   string `json:"-"`
+}
+
+func (a GameArchiveItem) IsImage() bool { return a.Kind == "screenshot" || a.Kind == "photo" }
+
 type Game struct {
+	Archive      []GameArchiveItem `json:"archive,omitempty"`
+	Childhood    bool              `json:"childhood,omitempty"`
+	ArchivedCopy string            `json:"archived_copy,omitempty"`
+	Ownership    string            `json:"ownership,omitempty"`
+	Estimated    bool              `json:"estimated,omitempty"`
+
+	Edition       string             `json:"edition,omitempty"`
+	Format        string             `json:"format,omitempty"`
+	Playthroughs  []Playthrough      `json:"playthroughs,omitempty"`
+	YearHours     map[string]float64 `json:"year_hours,omitempty"`
+	PlatformHours map[string]float64 `json:"platform_hours,omitempty"`
+	HoursOrigin   string             `json:"-"`
+	ActivityYear  string             `json:"-"`
+
+	Threads               []Thread            `json:"-"`
+	DisplayID             string              `json:"-"`
+	Recent                bool                `json:"-"`
+	PlayStyle             string              `json:"-"`
+	Genre                 string              `json:"genre,omitempty"`
+	Thoughts              string              `json:"thoughts,omitempty"`
+	FavoriteMoment        string              `json:"favourite_moment,omitempty"`
+	JournalEntry          string              `json:"journal_entry,omitempty"`
+	Developer             string              `json:"developer,omitempty"`
+	Franchise             string              `json:"franchise,omitempty"`
 	OriginalRelease       string              `json:"original_release,omitempty"`
 	OriginalReleaseSource string              `json:"original_release_source,omitempty"`
 	OriginalReleaseNote   string              `json:"original_release_note,omitempty"`
@@ -49,6 +265,8 @@ type Game struct {
 	Played                string              `json:"played,omitempty"`
 	Rating                *float64            `json:"rating,omitempty"`
 	Favorite              bool                `json:"favorite,omitempty"`
+	FavoriteRank          int                 `json:"favorite_rank,omitempty"`
+	TierRank              int                 `json:"tier_rank,omitempty"`
 	Label                 string              `json:"label,omitempty"`
 	Notes                 string              `json:"notes,omitempty"`
 	ResumeNote            string              `json:"resume_note,omitempty"`
@@ -99,21 +317,145 @@ type CollectionChartBar struct {
 	Count, Percent int
 }
 
+// Tokens gives each rated game one visible mark in the rating board.
+func (b CollectionChartBar) Tokens() []struct{} {
+	return make([]struct{}, max(0, b.Count))
+}
+
+type GameRatingGroup struct {
+	Label, Average string
+	Count          int
+}
+
+type GameTier struct {
+	Grade, Label string
+	Count        int
+}
+
+func (t GameTier) Tokens() []struct{} { return make([]struct{}, max(0, t.Count)) }
+func gameTier(rating *float64) GameTier {
+	if rating == nil {
+		return GameTier{}
+	}
+	switch {
+	case *rating == 5:
+		return GameTier{Grade: "S", Label: "The GOAT"}
+	case *rating == 4.5:
+		return GameTier{Grade: "A", Label: "Lives rent-free"}
+	case *rating == 4:
+		return GameTier{Grade: "B", Label: "Certified banger"}
+	case *rating >= 3:
+		return GameTier{Grade: "C", Label: "Had a good time"}
+	case *rating >= 2:
+		return GameTier{Grade: "D", Label: "It sure was a game"}
+	default:
+		return GameTier{Grade: "F", Label: "Uninstall immediately"}
+	}
+}
+func (g Game) CompletionLabel() string {
+	n := 0
+	for _, run := range g.Playthroughs {
+		if run.Status == "completed" {
+			n++
+		}
+	}
+	if g.Status != "completed" {
+		return ""
+	}
+	if n == 2 {
+		return "Completed twice"
+	}
+	if n > 2 {
+		return fmt.Sprintf("Completed %d times", n)
+	}
+	return "Completed"
+}
+
+func (g Game) Tier() GameTier        { return gameTier(g.Rating) }
+func (b Book) Tier() GameTier        { return gameTier(b.Rating) }
+func (GameStats) RatingUnit() string { return "games" }
+func (GameStats) RatingItem() string { return "game" }
+func (BookStats) RatingUnit() string { return "books" }
+func (BookStats) RatingItem() string { return "book" }
+func gameTierHistogram(ratings []int) []GameTier {
+	tiers := []GameTier{{Grade: "S", Label: "The GOAT"}, {Grade: "A", Label: "Lives rent-free"}, {Grade: "B", Label: "Certified banger"}, {Grade: "C", Label: "Had a good time"}, {Grade: "D", Label: "It sure was a game"}, {Grade: "F", Label: "Uninstall immediately"}}
+	for i, count := range ratings {
+		score := float64(i) / 2
+		grade := gameTier(&score).Grade
+		for j := range tiers {
+			if tiers[j].Grade == grade {
+				tiers[j].Count += count
+				break
+			}
+		}
+	}
+	return tiers
+}
+
 type GameStats struct {
-	Played, Completed, Playing, Backlog, Rated int
-	HoursLabel                                 string
-	Years, Ratings                             []CollectionChartBar
+	CompletedRuns                               int
+	Tiers                                       []GameTier
+	TrophyIcon                                  string
+	AverageLabel, Since                         string
+	HighestRated, MostPlayed, Recent, Favorites []Game
+	Franchises                                  []GameRatingGroup
+	Played, Completed, Playing, Backlog, Rated  int
+	HoursLabel                                  string
+	Years, Ratings, Genres                      []CollectionChartBar
+}
+
+type GameIntent struct {
+	Status      string `json:"status,omitempty"`
+	PlayStyle   string `json:"play_style,omitempty"`
+	Wanted      bool   `json:"wanted,omitempty"`
+	Dropped     bool   `json:"dropped,omitempty"`
+	CompletedAt string `json:"completed_at,omitempty"`
+}
+type GameIntentions struct {
+	ExcludedTitles []string              `json:"excluded_titles,omitempty"`
+	Games          map[string]GameIntent `json:"games"`
+	Planned        []Game                `json:"planned,omitempty"`
 }
 
 type GamesPageData struct {
-	Stats                     GameStats
-	PageType, Title, BasePath string
-	Playing, Undated, Backlog []Game
-	Playtime                  []Game
-	Years                     []GameYear
+	Wanted, Dropped, OpenEnded []Game
+	Stats                      GameStats
+	PageType, Title, BasePath  string
+	Playing, Undated, Backlog  []Game
+	Playtime                   []Game
+	Years                      []GameYear
+}
+
+// OnHold is a view of the unique playtime records, not a manual status change.
+func (data GamesPageData) OnHold() []Game {
+	active := make(map[string]bool, len(data.Playing))
+	for _, g := range data.Playing {
+		active[g.ID] = true
+	}
+	var held []Game
+	for _, g := range data.Playtime {
+		if active[g.ID] || g.Status == "completed" || g.Status == "dropped" || g.Status == "wanted" {
+			continue
+		}
+		completed := false
+		for _, run := range g.Playthroughs {
+			if run.Status == "completed" {
+				completed = true
+				break
+			}
+		}
+		if !completed {
+			held = append(held, g)
+		}
+	}
+	return held
 }
 
 type Book struct {
+	Favorite bool   `json:"favorite,omitempty"`
+	Edition  string `json:"edition,omitempty"`
+
+	Threads  []Thread `json:"-"`
 	Started  string   `json:"started,omitempty"`
 	Finished string   `json:"finished,omitempty"`
 	Pages    *int     `json:"pages,omitempty"`
@@ -132,6 +474,7 @@ type BookCollection struct {
 }
 
 type BookStats struct {
+	Tiers                                  []GameTier
 	Read, Reading, Planned, Authors, Rated int
 	AverageLabel                           string
 	PagesRead, BooksWithPages              int
@@ -142,6 +485,17 @@ type BooksPageData struct {
 	Stats                     BookStats
 	PageType, Title, BasePath string
 	Reading, Read, Planned    []Book
+}
+
+func (b BooksPageData) Favorites() (out []Book) {
+	for _, shelf := range [][]Book{b.Read, b.Reading, b.Planned} {
+		for _, book := range shelf {
+			if book.Favorite {
+				out = append(out, book)
+			}
+		}
+	}
+	return
 }
 
 func loadBooks(path string) (BooksPageData, error) {
@@ -265,6 +619,7 @@ func summarizeBooks(data BooksPageData) BookStats {
 		stats.Years[i].Percent = int(math.Round(float64(stats.Years[i].Count) * 100 / float64(maxYear)))
 	}
 	stats.Ratings = ratingHistogram(ratings)
+	stats.Tiers = gameTierHistogram(ratings)
 	return stats
 }
 
@@ -344,7 +699,7 @@ func loadGames(path string) (GamesPageData, error) {
 			g.Status = "played"
 		}
 		switch g.Status {
-		case "playing", "completed", "paused", "dropped", "played", "unidentified":
+		case "playing", "completed", "paused", "dropped", "played", "unidentified", "trialled", "want-to-play", "wanted", "unknown":
 		default:
 			return data, fmt.Errorf("%s: invalid history status %q", g.ID, g.Status)
 		}
@@ -382,7 +737,7 @@ func loadGames(path string) (GamesPageData, error) {
 			if *g.Hours < 0 {
 				return data, fmt.Errorf("%s: hours cannot be negative", g.ID)
 			}
-			g.HoursLabel = strconv.FormatFloat(math.Round(*g.Hours*100)/100, 'f', -1, 64) + "h"
+			g.HoursLabel = formatPlaytime(*g.Hours)
 		}
 		if !validRating(g.Rating) {
 			return data, fmt.Errorf("%s: rating must be 0 to 5 in half-star steps", g.ID)
@@ -417,11 +772,6 @@ func loadGames(path string) (GamesPageData, error) {
 		g.StartedLabel = gameDateLabel(g.Started)
 	}
 	games := collection.Games
-	for _, g := range games {
-		if g.Hours != nil && *g.Hours > 0 {
-			data.Playtime = append(data.Playtime, g)
-		}
-	}
 	sort.SliceStable(games, func(i, j int) bool { return games[i].Date > games[j].Date })
 	addGroup := func(label string, key int) *GameYear {
 		for i := range data.Years {
@@ -464,28 +814,6 @@ func loadGames(path string) (GamesPageData, error) {
 		group.Milestones = append(group.Milestones, m)
 	}
 	sort.SliceStable(data.Years, func(i, j int) bool { return data.Years[i].SortYear > data.Years[j].SortYear })
-	for i := range data.Years {
-		year := &data.Years[i]
-		if len(year.Games) == 0 {
-			continue
-		}
-		year.Summary = fmt.Sprintf("%d games", len(year.Games))
-		if len(year.Games) == 1 {
-			year.Summary = "1 game"
-		}
-		var total float64
-		known := 0
-		for _, g := range year.Games {
-			if g.Hours != nil {
-				total += *g.Hours
-				known++
-			}
-		}
-		if known > 0 {
-			year.Summary += fmt.Sprintf(" · %s hours recorded", strconv.FormatFloat(math.Round(total*100)/100, 'f', -1, 64))
-		}
-	}
-
 	backlogPath := filepath.Join(filepath.Dir(path), "games-backlog.json")
 	backlogRaw, err := os.ReadFile(backlogPath)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -512,7 +840,9 @@ func loadGames(path string) (GamesPageData, error) {
 			if err := validateGameRelease(g); err != nil {
 				return data, err
 			}
-			g.Status = "backlog"
+			if g.Status == "" {
+				g.Status = "backlog"
+			}
 			for _, artwork := range []string{g.Cover, g.Portrait, g.Artifact} {
 				if artwork != "" && (!strings.HasPrefix(artwork, "images/") || strings.Contains(artwork, "..") || strings.ContainsAny(artwork, `\?#`)) {
 					return data, fmt.Errorf("%s: artwork must be a local images/ path", g.ID)
@@ -530,28 +860,52 @@ func loadGames(path string) (GamesPageData, error) {
 			}
 			g.Hours = stats[g.ID].TotalHours()
 			if g.Hours != nil {
-				g.HoursLabel = strconv.FormatFloat(math.Round(*g.Hours*100)/100, 'f', -1, 64) + "h"
-			}
-			if g.Hours != nil && *g.Hours > 0 {
-				data.Playtime = append(data.Playtime, g)
+				g.HoursLabel = formatPlaytime(*g.Hours)
 			}
 			data.Backlog = append(data.Backlog, g)
 		}
 	}
-	sort.SliceStable(data.Playtime, func(i, j int) bool {
-		if *data.Playtime[i].Hours == *data.Playtime[j].Hours {
-			return data.Playtime[i].Title < data.Playtime[j].Title
+	for _, shelf := range [][]Game{data.Playing, data.Undated, data.Backlog} {
+		if err := prepareHistory(shelf, stats); err != nil {
+			return data, err
 		}
-		return *data.Playtime[i].Hours > *data.Playtime[j].Hours
-	})
-
+	}
+	for _, year := range data.Years {
+		if err := prepareHistory(year.Games, stats); err != nil {
+			return data, err
+		}
+	}
+	if err := applyGameIntentions(&data, filepath.Dir(path), stats, time.Now()); err != nil {
+		return data, err
+	}
+	for i := range data.Years {
+		year := &data.Years[i]
+		if n := len(year.Games); n > 0 {
+			year.Summary = fmt.Sprintf("%d game%s", n, plural(n))
+		}
+	}
 	data.Stats = summarizeGames(data)
+	data.Stats.Playing = len(data.Playing)
+	for _, g := range data.Playing {
+		if g.Status == "playing" {
+			data.Stats.Played++
+		}
+	}
 	return data, nil
 }
 
 // summarizeGames uses unique personal records, never release dates or provider IDs.
 func summarizeGames(data GamesPageData) GameStats {
-	stats := GameStats{}
+	stats := GameStats{TrophyIcon: basePath + "images/icons/laurels-trophy.svg"}
+	ratingSum := 0.0
+	bestRating, mostHours := -1.0, 0.0
+	latest := ""
+	type average struct {
+		sum   float64
+		count int
+	}
+	franchises := map[string]average{}
+	genres := map[string]int{}
 	seen := map[string]bool{}
 	ratings := make([]int, 11)
 	hours := 0.0
@@ -560,28 +914,94 @@ func summarizeGames(data GamesPageData) GameStats {
 			return
 		}
 		seen[g.ID] = true
+		// Shelf placement must not erase the earliest remembered play date.
+		year := ""
+		if len(g.Date) >= 4 {
+			year = g.Date[:4]
+		}
+		if g.SortYear > 0 {
+			year = strconv.Itoa(g.SortYear)
+		}
+		if year != "" && (stats.Since == "" || year < stats.Since) {
+			stats.Since = year
+		}
+		if g.Favorite {
+			stats.Favorites = append(stats.Favorites, g)
+		}
+		completed := 0
+		for _, run := range g.Playthroughs {
+			if run.Status == "completed" {
+				completed++
+			}
+		}
+		if completed > 0 || g.Status == "completed" {
+			stats.Completed++
+		}
+		stats.CompletedRuns += completed
 		switch g.Status {
 		case "backlog":
 			stats.Backlog++
 		case "playing":
 			stats.Playing++
 		case "completed":
-			stats.Completed++
 			stats.Played++
-		case "played", "paused", "dropped", "unidentified":
+		case "played", "paused", "dropped", "unidentified", "open-ended":
 			stats.Played++
+		}
+		if g.Status != "backlog" {
+			genre := strings.TrimSpace(g.Genre)
+			if genre == "" {
+				genre = "Unknown"
+			}
+			genres[genre]++
+			if g.Rating != nil {
+				if *g.Rating > bestRating {
+					bestRating = *g.Rating
+					stats.HighestRated = nil
+				}
+				if *g.Rating == bestRating {
+					stats.HighestRated = append(stats.HighestRated, g)
+				}
+			}
+			if g.Hours != nil && *g.Hours > 0 {
+				if *g.Hours > mostHours {
+					mostHours = *g.Hours
+					stats.MostPlayed = nil
+				}
+				if *g.Hours == mostHours {
+					stats.MostPlayed = append(stats.MostPlayed, g)
+				}
+			}
+			if g.Status == "completed" && g.Finished != "" {
+				comparison := g.Finished
+				old := latest
+				n := min(len(comparison), len(old))
+				if latest == "" || comparison[:n] > old[:n] {
+					latest = comparison
+					stats.Recent = nil
+				}
+				n = min(len(comparison), len(latest))
+				if comparison[:n] == latest[:n] {
+					stats.Recent = append(stats.Recent, g)
+				}
+			}
 		}
 		if g.Hours != nil {
 			hours += *g.Hours
 		}
 		if g.Rating != nil {
+			ratingSum += *g.Rating
+			if g.Franchise != "" {
+				a := franchises[g.Franchise]
+				a.sum += *g.Rating
+				a.count++
+				franchises[g.Franchise] = a
+			}
 			stats.Rated++
 			ratings[int(*g.Rating*2)]++
 		}
 	}
-	for _, g := range data.Playing {
-		add(g)
-	}
+
 	for _, year := range data.Years {
 		for _, g := range year.Games {
 			add(g)
@@ -590,14 +1010,26 @@ func summarizeGames(data GamesPageData) GameStats {
 	for _, g := range data.Undated {
 		add(g)
 	}
-	for _, g := range data.Backlog {
+	for _, shelf := range [][]Game{data.Backlog, data.Dropped, data.OpenEnded} {
+		for _, g := range shelf {
+			add(g)
+		}
+	}
+	for _, g := range data.Playing {
 		add(g)
 	}
-	stats.HoursLabel = strconv.FormatFloat(math.Round(hours*10)/10, 'f', 1, 64) + "h"
+
+	sort.SliceStable(stats.Favorites, func(i, j int) bool {
+		return stats.Favorites[i].FavoriteRank < stats.Favorites[j].FavoriteRank
+	})
+	stats.HoursLabel = formatPlaytime(hours)
 	maxYear := 0
 	for i := len(data.Years) - 1; i >= 0; i-- {
 		year := data.Years[i]
 		count := len(year.Games)
+		if count == 0 {
+			continue
+		}
 		if count > maxYear {
 			maxYear = count
 		}
@@ -609,6 +1041,47 @@ func summarizeGames(data GamesPageData) GameStats {
 		}
 	}
 	stats.Ratings = ratingHistogram(ratings)
+	stats.Tiers = gameTierHistogram(ratings)
+	if stats.Rated > 0 {
+		stats.AverageLabel = strconv.FormatFloat(ratingSum/float64(stats.Rated), 'f', 2, 64)
+	}
+	if stats.Since == "" && len(stats.Years) > 0 {
+		stats.Since = stats.Years[0].Label
+	}
+	names := make([]string, 0, len(franchises))
+	for name, a := range franchises {
+		if a.count >= 2 {
+			names = append(names, name)
+		}
+	}
+	sort.Slice(names, func(i, j int) bool {
+		a, b := franchises[names[i]], franchises[names[j]]
+		if a.sum/float64(a.count) == b.sum/float64(b.count) {
+			return names[i] < names[j]
+		}
+		return a.sum/float64(a.count) > b.sum/float64(b.count)
+	})
+	for _, name := range names {
+		a := franchises[name]
+		stats.Franchises = append(stats.Franchises, GameRatingGroup{name, strconv.FormatFloat(a.sum/float64(a.count), 'f', 2, 64), a.count})
+	}
+	maxGenre := 0
+	for label, count := range genres {
+		stats.Genres = append(stats.Genres, CollectionChartBar{Label: label, Count: count})
+		if count > maxGenre {
+			maxGenre = count
+		}
+	}
+	sort.Slice(stats.Genres, func(i, j int) bool {
+		if stats.Genres[i].Count == stats.Genres[j].Count {
+			return stats.Genres[i].Label < stats.Genres[j].Label
+		}
+		return stats.Genres[i].Count > stats.Genres[j].Count
+	})
+	for i := range stats.Genres {
+		stats.Genres[i].Percent = int(math.Round(float64(stats.Genres[i].Count) * 100 / float64(maxGenre)))
+	}
+
 	return stats
 }
 
@@ -664,23 +1137,25 @@ func getBasePath() string {
 
 // Post represents an essay stored in content/posts.
 type Post struct {
-	ID        string `json:"id"`
-	Title     string `json:"title"`
-	Content   string `json:"content"`
-	Category  string `json:"category"`
-	Slug      string `json:"slug"`
-	IsDraft   bool   `json:"is_draft"`
-	CreatedAt string `json:"created_at"`
-	UpdatedAt string `json:"updated_at"`
+	Description string `json:"description,omitempty"`
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Content     string `json:"content"`
+	Category    string `json:"category"`
+	Slug        string `json:"slug"`
+	IsDraft     bool   `json:"is_draft"`
+	CreatedAt   string `json:"created_at"`
+	UpdatedAt   string `json:"updated_at"`
 }
 
 // Frontmatter represents the YAML frontmatter in markdown files
 type Frontmatter struct {
-	Title    string
-	Category string
-	Date     string
-	Slug     string
-	IsDraft  bool
+	Description string
+	Title       string
+	Category    string
+	Date        string
+	Slug        string
+	IsDraft     bool
 }
 
 // JournalEntry is a short, title-optional note that lives directly on the timeline.
@@ -724,12 +1199,19 @@ type TimelineItem struct {
 	ArchiveNo    string
 }
 
+type TimelineMonth struct {
+	ID, Label string
+	Items     []TimelineItem
+}
+
 type TimelineYear struct {
-	Year  int
-	Items []TimelineItem
+	Months []TimelineMonth
+	Year   int
+	Items  []TimelineItem
 }
 
 type PhotoEntry struct {
+	Threads     []Thread `json:"-"`
 	Title       string
 	Slug        string
 	Date        time.Time
@@ -759,15 +1241,89 @@ type PhotoYear struct {
 }
 
 // Template data structures
-type HomePageData struct {
-	PageType      string
-	Title         string
-	BasePath      string
-	Essays        []PostTemplateData
-	GroupedEssays []YearGroup
-	Timeline      []TimelineYear
-	DayCount      int
-	FirstYear     int
+
+// Threads use only published records. A reference never supplies its own URL,
+// title, image or provider identifier.
+type ThreadLink struct {
+	Kind, Title, URL, Cover string
+}
+
+type Thread struct {
+	Title string
+	Links []ThreadLink
+}
+
+func connectThreads(raw []byte, posts []PostTemplateData, games GamesPageData, books BooksPageData, photos []PhotoEntry) error {
+	var groups []struct {
+		Title   string
+		Entries []string
+	}
+	if err := json.Unmarshal(raw, &groups); err != nil {
+		return err
+	}
+	links := make(map[string]ThreadLink)
+	targets := make(map[string][]*[]Thread)
+	add := func(key string, link ThreadLink, target *[]Thread) {
+		links[key] = link
+		targets[key] = append(targets[key], target)
+	}
+	for i := range posts {
+		p := &posts[i]
+		if !p.IsDraft {
+			key := "essays/" + p.Slug
+			add(key, ThreadLink{"essay", p.Title, basePath + key + "/", ""}, &p.Threads)
+		}
+	}
+	for i := range photos {
+		p := &photos[i]
+		key := "photos/" + p.Slug
+		add(key, ThreadLink{"photo", p.Title, basePath + key + "/", ""}, &p.Threads)
+	}
+	for _, shelf := range [][]Book{books.Read, books.Reading, books.Planned} {
+		for i := range shelf {
+			b := &shelf[i]
+			add("books/"+b.ID, ThreadLink{"book", b.Title, basePath + "books/#book-" + b.ID, b.CoverURL}, &b.Threads)
+		}
+	}
+	// Register the temporary playing card first so the permanent card wins.
+	shelves := [][]Game{games.Playing, games.Backlog, games.Wanted, games.OpenEnded, games.Dropped, games.Undated}
+	for _, year := range games.Years {
+		shelves = append(shelves, year.Games)
+	}
+	for _, shelf := range shelves {
+		for i := range shelf {
+			g := &shelf[i]
+			id := g.DisplayID
+			if id == "" {
+				id = "game-" + g.ID
+			}
+			add("games/"+g.ID, ThreadLink{"game", g.Title, basePath + "games/#" + id, g.PortraitURL}, &g.Threads)
+		}
+	}
+	for _, group := range groups {
+		if strings.TrimSpace(group.Title) == "" || len(group.Entries) < 2 {
+			return errors.New("each thread needs a title and at least two entries")
+		}
+		seen := map[string]bool{}
+		for _, key := range group.Entries {
+			if seen[key] || len(targets[key]) == 0 {
+				return fmt.Errorf("%s: duplicate or unpublished entry %q", group.Title, key)
+			}
+			seen[key] = true
+		}
+		for _, key := range group.Entries {
+			thread := Thread{Title: group.Title}
+			for _, other := range group.Entries {
+				if other != key {
+					thread.Links = append(thread.Links, links[other])
+				}
+			}
+			for _, target := range targets[key] {
+				*target = append(*target, thread)
+			}
+		}
+	}
+	return nil
 }
 
 type EssaysPageData struct {
@@ -784,7 +1340,16 @@ type YearGroup struct {
 	Posts []PostTemplateData
 }
 
+type EssayHeading struct {
+	ID, Label  string
+	Subsection bool
+}
+
 type PostTemplateData struct {
+	Threads      []Thread `json:"-"`
+	Description  string
+	Outline      []EssayHeading
+	HasNotes     bool
 	Title        string
 	Slug         string
 	DateLabel    string
@@ -939,6 +1504,7 @@ func main() {
 		readingTime := calculateReadingTime(post.Content)
 		postTemplateData = append(postTemplateData, PostTemplateData{
 			Title:        post.Title,
+			Description:  post.Description,
 			Slug:         post.Slug,
 			DateLabel:    dateLabel,
 			DateISO:      createdAt.Format("2006-01-02"),
@@ -959,12 +1525,6 @@ func main() {
 	// Group essays by year
 	groupedEssays := groupPostsByYear(postTemplateData)
 
-	journalEntries, err := loadJournalEntries(journalDir)
-	if err != nil && !os.IsNotExist(err) {
-		fmt.Printf("▓▓ WARNING: journal entries could not be loaded: %v\n", err)
-	}
-	timeline, _, dayCount, firstYear := buildTimeline(journalEntries)
-
 	photos, err := loadPhotos(photosDir)
 	if err != nil && !os.IsNotExist(err) {
 		fmt.Printf("▓▓ WARNING: photos could not be loaded: %v\n", err)
@@ -975,13 +1535,21 @@ func main() {
 		fmt.Fprintf(os.Stderr, "games: %v\n", err)
 		os.Exit(1)
 	}
-	if err := writeTemplate(templates, "games.html", filepath.Join(outputDir, "games", "index.html"), games); err != nil {
-		fmt.Fprintf(os.Stderr, "games: %v\n", err)
-		os.Exit(1)
-	}
 	books, err := loadBooks(filepath.Join(contentDir, "books.json"))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "books: %v\n", err)
+		os.Exit(1)
+	}
+	rawThreads, err := os.ReadFile(filepath.Join(contentDir, "threads.json"))
+	if err == nil {
+		err = connectThreads(rawThreads, postTemplateData, games, books, photos)
+	}
+	if err != nil && !os.IsNotExist(err) {
+		fmt.Fprintf(os.Stderr, "threads: %v\n", err)
+		os.Exit(1)
+	}
+	if err := writeTemplate(templates, "games.html", filepath.Join(outputDir, "games", "index.html"), games); err != nil {
+		fmt.Fprintf(os.Stderr, "games: %v\n", err)
 		os.Exit(1)
 	}
 	if err := writeTemplate(templates, "books.html", filepath.Join(outputDir, "books", "index.html"), books); err != nil {
@@ -989,13 +1557,22 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Generate pages
-	fmt.Println("▓▓ GENERATING PAGES...")
-	if err := generateHomePage(templates, postTemplateData, groupedEssays, timeline, dayCount, firstYear); err != nil {
-		fmt.Printf("▓▓ ERROR: home page failed: %v\n", err)
+	maps := AboutPageData{PageType: "maps", Title: "Madras Tramways", BasePath: basePath}
+	if err := writeTemplate(templates, "maps.html", filepath.Join(outputDir, "madras-tramways", "index.html"), maps); err != nil {
+		fmt.Fprintf(os.Stderr, "maps: %v\n", err)
+		os.Exit(1)
 	}
 
-	if err := generateEssaysPage(templates, postTemplateData, groupedEssays); err != nil {
+	for _, page := range []struct{ name, path string }{{"map-library.html", "maps"}, {"chennai-transit.html", "chennai-transit"}, {"tamil-nadu-rail.html", "tamil-nadu-rail"}} {
+		if err := writeTemplate(templates, page.name, filepath.Join(outputDir, page.path, "index.html"), maps); err != nil {
+			fmt.Fprintf(os.Stderr, "maps: %v\n", err)
+			os.Exit(1)
+		}
+	}
+
+	// Generate pages
+	fmt.Println("▓▓ GENERATING PAGES...")
+	if err := generateEssaysPage(templates, postTemplateData, groupedEssays, games.Playing, photos); err != nil {
 		fmt.Printf("▓▓ ERROR: essays page failed: %v\n", err)
 	}
 
@@ -1053,6 +1630,9 @@ func main() {
 
 // Catalogue dates are independent of the personal dates used for archive ordering.
 func validateGameRelease(g Game) error {
+	if g.JournalEntry != "" && !regexp.MustCompile(`^/essays/[a-z0-9]+(?:-[a-z0-9]+)*/?$`).MatchString(g.JournalEntry) {
+		return fmt.Errorf("%s: journal_entry must link to a local essay", g.ID)
+	}
 	if _, err := gameDate(g.OriginalRelease); err != nil {
 		return fmt.Errorf("%s: original release: %w", g.ID, err)
 	}
@@ -1068,6 +1648,17 @@ func validateGameRelease(g Game) error {
 	return nil
 }
 
+func (g Game) ShortTitle() string { return strings.TrimSpace(strings.SplitN(g.Title, ":", 2)[0]) }
+
+func (g Game) JournalURL() string  { return rewriteAssetPath(g.JournalEntry) }
+func (g Game) PlayedLabel() string { return gameDateLabel(g.Played) }
+func (g Game) ShortThoughts() string {
+	if g.Thoughts != "" {
+		return g.Thoughts
+	}
+	return g.Notes
+}
+
 func (g Game) OriginalReleaseLabel() string {
 	if len(g.OriginalRelease) < 4 {
 		return ""
@@ -1076,6 +1667,12 @@ func (g Game) OriginalReleaseLabel() string {
 }
 
 func (g Game) PersonalDateHeading() string {
+	if len(g.Playthroughs) > 0 && g.Finished == "" && g.Started == "" && g.Played == "" && g.ApproxYear == "" {
+		return g.Playthroughs[0].Kind
+	}
+	if g.ActivityYear != "" {
+		return "Last active"
+	}
 	if g.ApproxYear != "" {
 		if g.Status == "completed" {
 			return "Completed (approx.)"
@@ -1095,6 +1692,9 @@ func (g Game) PersonalDateHeading() string {
 }
 
 func (g Game) PersonalDateLabel() string {
+	if g.ActivityYear != "" {
+		return g.ActivityYear
+	}
 	if g.ApproxYear != "" {
 		return g.ApproxYear
 	}
@@ -1103,11 +1703,22 @@ func (g Game) PersonalDateLabel() string {
 			return gameDateLabel(date)
 		}
 	}
+	if len(g.Playthroughs) > 0 {
+		return g.Playthroughs[0].Label()
+	}
 	return "Not dated"
 }
 
 func validRating(rating *float64) bool {
 	return rating == nil || (!math.IsNaN(*rating) && !math.IsInf(*rating, 0) && *rating >= 0 && *rating <= 5 && math.Mod(*rating*2, 1) == 0)
+}
+
+func (b CollectionChartBar) RatingStars() []string {
+	rating, err := strconv.ParseFloat(b.Label, 64)
+	if err != nil {
+		return nil
+	}
+	return ratingStars(&rating)
 }
 
 func (g Game) RatingStars() []string { return ratingStars(g.Rating) }
@@ -1160,22 +1771,7 @@ func loadTemplates() (*template.Template, error) {
 	return tmpl, nil
 }
 
-func generateHomePage(templates *template.Template, posts []PostTemplateData, grouped []YearGroup, timeline []TimelineYear, dayCount, firstYear int) error {
-	data := HomePageData{
-		PageType:      "home",
-		Title:         "Home",
-		BasePath:      basePath,
-		Essays:        posts,
-		GroupedEssays: grouped,
-		Timeline:      timeline,
-		DayCount:      dayCount,
-		FirstYear:     firstYear,
-	}
-
-	return writeTemplate(templates, "home.html", filepath.Join(outputDir, "index.html"), data)
-}
-
-func generateEssaysPage(templates *template.Template, posts []PostTemplateData, grouped []YearGroup) error {
+func generateEssaysPage(templates *template.Template, posts []PostTemplateData, grouped []YearGroup, playing []Game, photos []PhotoEntry) error {
 	data := EssaysPageData{
 		PageType:      "essays",
 		Title:         "essays",
@@ -1184,10 +1780,24 @@ func generateEssaysPage(templates *template.Template, posts []PostTemplateData, 
 		GroupedEssays: grouped,
 	}
 
+	home := struct {
+		PageType, BasePath string
+		Essays             []PostTemplateData
+		Games              []Game
+		Photos             []PhotoEntry
+	}{PageType: "home", BasePath: basePath, Games: playing[:min(4, len(playing))], Photos: photos[:min(3, len(photos))]}
+	for _, year := range grouped {
+		home.Essays = append(home.Essays, year.Posts...)
+	}
+	home.Essays = home.Essays[:min(3, len(home.Essays))]
+	if err := writeTemplate(templates, "home.html", filepath.Join(outputDir, "index.html"), home); err != nil {
+		return err
+	}
 	return writeTemplate(templates, "essays.html", filepath.Join(outputDir, "essays", "index.html"), data)
 }
 
 func generatePostPage(templates *template.Template, post PostTemplateData) error {
+	post = prepareEssay(post)
 	// Create essays/{slug}/index.html structure
 	postDir := filepath.Join(outputDir, "essays", post.Slug)
 	if err := os.MkdirAll(postDir, 0755); err != nil {
@@ -1244,6 +1854,11 @@ func generatePhotoPage(templates *template.Template, photo PhotoEntry) error {
 	)
 }
 
+func formatPlaytime(hours float64) string {
+	minutes := int(math.Round(hours * 60))
+	return fmt.Sprintf("%dh %dm", minutes/60, minutes%60)
+}
+
 func generateMetaPage(templates *template.Template, buildDuration time.Duration) error {
 	buildYear := time.Now().Year()
 	buildTimeMs := buildDuration.Milliseconds()
@@ -1286,7 +1901,7 @@ func writeTemplate(templates *template.Template, templateName, outputPath string
 	}
 
 	// Format HTML
-	formattedHTML, err := formatHTML(buf.Bytes())
+	formattedHTML, err := formatHTML(reserveImageSpace(buf.Bytes()))
 	if err != nil {
 		// If formatting fails, use original (non-critical)
 		formattedHTML = buf.Bytes()
@@ -1607,6 +2222,19 @@ func buildTimeline(entries []JournalEntry) ([]TimelineYear, int, int, int) {
 			years = append(years, TimelineYear{Year: item.Year})
 		}
 		years[len(years)-1].Items = append(years[len(years)-1].Items, item)
+		source := string(item.Content)
+		if len(source) > 2400 || strings.Count(source, "<p>") > 6 {
+			paragraphs := regexp.MustCompile(`(?s)^<p>.*?</p>\s*<p>.*?</p>`).FindStringIndex(source)
+			if paragraphs != nil {
+				item.Content = template.HTML(source[:paragraphs[1]] + `<details class="note-continuation"><summary>Read the rest</summary>` + source[paragraphs[1]:] + `</details>`)
+			}
+		}
+		year := &years[len(years)-1]
+		key := item.DateISO[:7]
+		if len(year.Months) == 0 || year.Months[len(year.Months)-1].ID != "month-"+key {
+			year.Months = append(year.Months, TimelineMonth{ID: "month-" + key, Label: item.Date.Format("January 2006")})
+		}
+		year.Months[len(year.Months)-1].Items = append(year.Months[len(year.Months)-1].Items, item)
 	}
 
 	firstYear := time.Now().Year()
@@ -1780,6 +2408,8 @@ func parseFrontmatter(yamlContent string, fm *Frontmatter) error {
 		switch strings.ToLower(key) {
 		case "title":
 			fm.Title = value
+		case "description":
+			fm.Description = value
 		case "category":
 			fm.Category = value
 		case "date":
@@ -1899,7 +2529,7 @@ func processPostFile(filePath string) (*Post, error) {
 
 	// Process markdown content to HTML
 	md := goldmark.New(
-		goldmark.WithExtensions(extension.GFM),
+		goldmark.WithExtensions(extension.GFM, extension.Footnote),
 		goldmark.WithParserOptions(
 			parser.WithAutoHeadingID(),
 		),
@@ -1917,6 +2547,14 @@ func processPostFile(filePath string) (*Post, error) {
 	// Post-process HTML to add lazy loading to images and fix image paths
 	htmlStr := htmlContent.String()
 	htmlStr = strings.ReplaceAll(htmlStr, "<img ", "<img loading=\"lazy\" decoding=\"async\" ")
+	// Curated local links must work on subdirectory deployments as well.
+	htmlStr = regexp.MustCompile(`href="(/[^"\s]*)"`).ReplaceAllStringFunc(htmlStr, func(match string) string {
+		path := strings.TrimSuffix(strings.TrimPrefix(match, `href="`), `"`)
+		if strings.HasPrefix(path, "//") {
+			return match
+		}
+		return `href="` + rewriteAssetPath(path) + `"`
+	})
 
 	// Fix image src paths to include base path (for GitHub Pages compatibility)
 	// Match src="/images/..." or src='/images/...' and prepend basePath
@@ -1945,14 +2583,15 @@ func processPostFile(filePath string) (*Post, error) {
 
 	// Build post object
 	post := Post{
-		ID:        slug,
-		Title:     frontmatter.Title,
-		Content:   htmlStr,
-		Category:  frontmatter.Category,
-		Slug:      slug,
-		IsDraft:   frontmatter.IsDraft,
-		CreatedAt: createdAt.Format(time.RFC3339),
-		UpdatedAt: createdAt.Format(time.RFC3339),
+		ID:          slug,
+		Title:       frontmatter.Title,
+		Description: frontmatter.Description,
+		Content:     htmlStr,
+		Category:    frontmatter.Category,
+		Slug:        slug,
+		IsDraft:     frontmatter.IsDraft,
+		CreatedAt:   createdAt.Format(time.RFC3339),
+		UpdatedAt:   createdAt.Format(time.RFC3339),
 	}
 
 	if post.Category == "" {
@@ -1987,8 +2626,17 @@ func copyStaticFiles() error {
 		return fmt.Errorf("static directory not found: %s", staticDir)
 	}
 
-	// Copy all static files (including styles)
-	err := filepath.Walk(staticDir, func(path string, info fs.FileInfo, err error) error {
+	// Publish only fonts referenced by the stylesheet. Keep originals and licenses in source.
+	stylesheet, err := os.ReadFile(filepath.Join(staticDir, "css", "site.css"))
+	if err != nil {
+		return err
+	}
+	fonts := make(map[string]bool)
+	for _, match := range regexp.MustCompile(`url\(["']?\.\./fonts/([^\)"']+)`).FindAllSubmatch(stylesheet, -1) {
+		fonts[string(match[1])] = true
+	}
+	// Optimize published copies; never rewrite editable source assets.
+	err = filepath.Walk(staticDir, func(path string, info fs.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -1999,11 +2647,34 @@ func copyStaticFiles() error {
 		}
 
 		dstPath := filepath.Join(outputDir, relPath)
+		// The map pages now use the reviewed artwork in map-art. Keep the old
+		// interactive assets in source without copying them into the site.
+		if relPath == "chennai-transit" || relPath == "madras-tramways" {
+			return nil
+		}
+		if strings.HasPrefix(relPath, "chennai-transit"+string(filepath.Separator)) || strings.HasPrefix(relPath, "madras-tramways"+string(filepath.Separator)) {
+			if info.IsDir() {
+				return nil
+			}
+			if err := os.Remove(dstPath); err != nil && !os.IsNotExist(err) {
+				return err
+			}
+			return nil
+		}
 
 		if info.IsDir() {
 			return os.MkdirAll(dstPath, 0755)
 		}
 
+		if filepath.Dir(relPath) == "fonts" && !fonts[filepath.Base(path)] {
+			ext := strings.ToLower(filepath.Ext(path))
+			if ext == ".ttf" || ext == ".otf" || ext == ".woff" || ext == ".woff2" {
+				if err := os.Remove(dstPath); err != nil && !os.IsNotExist(err) {
+					return err
+				}
+				return nil
+			}
+		}
 		srcData, err := os.ReadFile(path)
 		if err != nil {
 			return err
@@ -2012,6 +2683,10 @@ func copyStaticFiles() error {
 		srcData, err = imageprivacy.Strip(srcData, filepath.Ext(path))
 		if err != nil {
 			return fmt.Errorf("%s: %w", path, err)
+		}
+		srcData, err = optimizeStaticAsset(relPath, srcData)
+		if err != nil {
+			return fmt.Errorf("optimize %s: %w", relPath, err)
 		}
 		return os.WriteFile(dstPath, srcData, 0644)
 	})
@@ -2192,6 +2867,452 @@ func generateRSSFeed(posts []PostTemplateData) error {
 	// Write RSS footer
 	fmt.Fprintf(file, `</channel>
 </rss>`)
+
+	return nil
+}
+
+// Render the reading column before the browser paints, rather than moving it on load.
+func prepareEssay(post PostTemplateData) PostTemplateData {
+	source := string(post.Content)
+	headings := regexp.MustCompile(`<h([23]) id="([^"]+)"[^>]*>(.*?)</h[23]>`)
+	tags := regexp.MustCompile(`<[^>]+>`)
+	for _, h := range headings.FindAllStringSubmatch(source, -1) {
+		if h[2] != "related-memories" {
+			post.Outline = append(post.Outline, EssayHeading{h[2], tags.ReplaceAllString(h[3], ""), h[1] == "3"})
+		}
+	}
+	post.HasNotes = strings.Contains(source, `class="footnote-ref"`)
+	opening := regexp.MustCompile(`<p>([A-Z][^<]*)`)
+	if loc := opening.FindStringIndex(source); loc != nil {
+		source = source[:loc[0]] + strings.Replace(source[loc[0]:], "<p>", `<p class="essay-opening">`, 1)
+	}
+	n := 0
+	source = headings.ReplaceAllStringFunc(source, func(h string) string {
+		if !strings.HasPrefix(h, "<h2") || strings.Contains(h, `id="related-memories"`) {
+			return h
+		}
+		n++
+		if n == 1 {
+			return h
+		}
+		ornament := []string{"sunburst", "asterism", "dinkus"}[(n-2)%3]
+		return `<hr class="printer-divider" data-ornament="` + ornament + `" aria-hidden="true">` + h
+	})
+	photos := regexp.MustCompile(`<p>(<img\b[^>]+>)</p>`)
+	source = photos.ReplaceAllStringFunc(source, func(p string) string {
+		img := strings.TrimSuffix(strings.TrimPrefix(p, "<p>"), "</p>")
+		src := regexp.MustCompile(`src="([^"]+)"`).FindStringSubmatch(img)
+		if len(src) != 2 {
+			return p
+		}
+		return `<figure class="essay-figure"><a class="essay-photo-link" href="` + src[1] + `">` + img + `</a><figcaption class="photo-invitation" aria-hidden="true">View photo</figcaption></figure>`
+	})
+	post.Content = template.HTML(source)
+	return post
+}
+
+// Intrinsic dimensions reserve each photograph's space even when it loads lazily.
+func reserveImageSpace(source []byte) []byte {
+	tags := regexp.MustCompile(`<img\b[^>]*>`)
+	src := regexp.MustCompile(`\bsrc="([^"]+)"`)
+	width := regexp.MustCompile(`\bwidth=`)
+	height := regexp.MustCompile(`\bheight=`)
+	return tags.ReplaceAllFunc(source, func(tag []byte) []byte {
+		if width.Match(tag) && height.Match(tag) {
+			return tag
+		}
+		match := src.FindSubmatch(tag)
+		if len(match) < 2 {
+			return tag
+		}
+		u, err := url.Parse(string(match[1]))
+		if err != nil || u.IsAbs() || u.Host != "" {
+			return tag
+		}
+		path := strings.TrimPrefix(u.Path, basePath)
+		path = strings.TrimPrefix(path, "/")
+		if strings.Contains(path, "..") {
+			return tag
+		}
+		root := staticDir
+		if strings.HasPrefix(path, "images/") {
+			root = contentDir
+		}
+		file, err := os.Open(filepath.Join(root, filepath.FromSlash(path)))
+		if err != nil {
+			return tag
+		}
+		defer file.Close()
+		config, _, err := image.DecodeConfig(file)
+		if err != nil {
+			// WebP's three lossless/lossy/extended headers store dimensions directly.
+			file.Seek(0, 0)
+			header := make([]byte, 30)
+			n, _ := file.Read(header)
+			if n < 30 || string(header[:4]) != "RIFF" || string(header[8:12]) != "WEBP" {
+				return tag
+			}
+			switch string(header[12:16]) {
+			case "VP8X":
+				config.Width = 1 + int(header[24]) + (int(header[25]) << 8) + (int(header[26]) << 16)
+				config.Height = 1 + int(header[27]) + (int(header[28]) << 8) + (int(header[29]) << 16)
+			case "VP8 ":
+				if string(header[23:26]) != "\x9d\x01\x2a" {
+					return tag
+				}
+				config.Width = int(binary.LittleEndian.Uint16(header[26:28]) & 0x3fff)
+				config.Height = int(binary.LittleEndian.Uint16(header[28:30]) & 0x3fff)
+			case "VP8L":
+				if header[20] != 0x2f {
+					return tag
+				}
+				bits := binary.LittleEndian.Uint32(header[21:25])
+				config.Width = 1 + int(bits&0x3fff)
+				config.Height = 1 + int((bits>>14)&0x3fff)
+			default:
+				return tag
+			}
+		}
+		if config.Width <= 0 || config.Height <= 0 {
+			return tag
+		}
+		attrs := ""
+		if !width.Match(tag) {
+			attrs += fmt.Sprintf(` width="%d"`, config.Width)
+		}
+		if !height.Match(tag) {
+			attrs += fmt.Sprintf(` height="%d"`, config.Height)
+		}
+		return []byte(strings.TrimSuffix(string(tag), ">") + attrs + ">")
+	})
+}
+
+// Minification runs once during generation; the browser needs no build runtime.
+var assetMinifier = func() *minify.M {
+	m := minify.New()
+	m.Add("text/css", &css.Minifier{Precision: 0})
+	m.Add("application/javascript", &js.Minifier{Precision: 0, KeepVarNames: true})
+	return m
+}()
+
+func optimizeStaticAsset(path string, source []byte) ([]byte, error) {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".css":
+		return assetMinifier.Bytes("text/css", source)
+	case ".js":
+		return assetMinifier.Bytes("application/javascript", source)
+	default:
+		return source, nil
+	}
+}
+
+// Annual and platform figures describe parts of the total and are never added to it.
+func prepareHistory(games []Game, stats gamestats.Cache) error {
+	for i := range games {
+		g := &games[i]
+		for j := range g.Archive {
+			item := &g.Archive[j]
+			switch item.Kind {
+			case "screenshot", "photo", "note", "build", "choice", "save", "soundtrack", "hardware":
+			default:
+				return fmt.Errorf("%s: invalid archive item kind", g.ID)
+			}
+			if strings.TrimSpace(item.Title) == "" && strings.TrimSpace(item.Text) == "" && item.File == "" {
+				return fmt.Errorf("%s: empty archive item", g.ID)
+			}
+			if item.File != "" {
+				if strings.Contains(item.File, "..") || strings.ContainsAny(item.File, `\?#`) {
+					return fmt.Errorf("%s: invalid archive file", g.ID)
+				}
+				if item.IsImage() && (!strings.HasPrefix(item.File, "images/") || strings.TrimSpace(item.Alt) == "") {
+					return fmt.Errorf("%s: archive images require a local image and alt text", g.ID)
+				}
+				if !item.IsImage() && (item.Kind != "save" || !strings.HasPrefix(item.File, "game-files/")) {
+					return fmt.Errorf("%s: archive downloads must be local save files", g.ID)
+				}
+				item.URL = basePath + item.File
+			}
+			if item.IsImage() && item.File == "" {
+				return fmt.Errorf("%s: archive image missing", g.ID)
+			}
+		}
+		stat := stats[g.ID]
+		if stat.Provider == "snapshot" && g.Estimated {
+			g.HoursOrigin = "Estimated"
+		} else if stat.Provider == "snapshot" {
+			g.HoursOrigin = "Historical"
+		} else if stat.AdditionalHours != nil {
+			g.HoursOrigin = "Tracked + manual"
+		} else if stat.Hours != nil {
+			g.HoursOrigin = "Tracked"
+		}
+		for year, h := range g.YearHours {
+			if _, err := gameDate(year); err != nil || len(year) != 4 || h < 0 {
+				return fmt.Errorf("%s: invalid annual hours", g.ID)
+			}
+		}
+		// Each platform total includes its runs. The launcher observes the primary
+		// platform; additional_hours is already in the combined cache total.
+		platforms := map[string]float64{}
+		var logged float64
+		for _, p := range g.Playthroughs {
+			if p.Hours == nil || p.Status == "trialled" {
+				continue
+			}
+			logged += *p.Hours
+			if p.Platform != "" {
+				platforms[strings.ToLower(strings.TrimSpace(p.Platform))] += *p.Hours
+			}
+		}
+		for platform, h := range g.PlatformHours {
+			key := strings.ToLower(strings.TrimSpace(platform))
+			if key == "" || h < 0 {
+				return fmt.Errorf("%s: invalid platform hours", g.ID)
+			}
+			platforms[key] = max(platforms[key], h)
+		}
+		if g.HoursNote == "" && (len(platforms) > 0 || logged > 0) {
+			if stat.Hours != nil && g.Platform != "" && stat.Provider != "snapshot" {
+				key := strings.ToLower(strings.TrimSpace(g.Platform))
+				platforms[key] = max(platforms[key], *stat.Hours)
+			}
+			sum := 0.0
+			for _, h := range platforms {
+				sum += h
+			}
+			total := max(sum, logged)
+			if g.Hours == nil || total > *g.Hours {
+				g.Hours = &total
+				g.HoursLabel = formatPlaytime(total)
+				g.HoursOrigin = "Manual"
+				if stat.Hours != nil {
+					g.HoursOrigin = "Tracked + manual"
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func applyGameIntentions(data *GamesPageData, dir string, cache gamestats.Cache, now time.Time) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "games-manual.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		raw = []byte("{}")
+	} else if err != nil {
+		return err
+	}
+	var config GameIntentions
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&config); err != nil {
+		return fmt.Errorf("game intentions: %w", err)
+	}
+	all := append([]Game{}, data.Playing...)
+	all = append(all, data.Undated...)
+	all = append(all, data.Backlog...)
+	for _, year := range data.Years {
+		all = append(all, year.Games...)
+	}
+	known := map[string]bool{}
+	for _, g := range all {
+		known[g.ID] = true
+	}
+	for _, g := range config.Planned {
+		if !regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`).MatchString(g.ID) || g.Title == "" {
+			return fmt.Errorf("planned games need id and title")
+		}
+		if known[g.ID] {
+			continue
+		}
+		known[g.ID] = true
+		g.Status = "wanted"
+		all = append(all, g)
+	}
+	for id, intent := range config.Games {
+		if !known[id] {
+			return fmt.Errorf("intentions reference unknown game %q", id)
+		}
+		if intent.PlayStyle != "" && intent.PlayStyle != "finite" && intent.PlayStyle != "continuous" {
+			return fmt.Errorf("%s: invalid play_style", id)
+		}
+		if intent.CompletedAt != "" {
+			if _, err := gameDate(intent.CompletedAt); err != nil {
+				return err
+			}
+		}
+		if intent.Dropped && (intent.Wanted || intent.CompletedAt != "") {
+			return fmt.Errorf("%s: conflicting intentions", id)
+		}
+	}
+	data.Playing = nil
+	data.Undated = nil
+	data.Backlog = nil
+	for i := range data.Years {
+		data.Years[i].Games = nil
+	}
+	byID := map[string]Game{}
+	for _, g := range all {
+		intent := config.Games[g.ID]
+		if intent.Status == "trialled" {
+			continue
+		}
+		if intent.Status != "" && g.Status == "completed" {
+			if err := normalizeRuns(&g); err != nil {
+				return err
+			}
+		}
+		if intent.Status != "" {
+			g.Status = intent.Status
+		}
+		switch g.Status {
+		case "trialled":
+			continue
+		case "want-to-play":
+			g.Status = "wanted"
+		case "playing", "played", "completed", "dropped", "paused", "unidentified", "wanted", "backlog", "unknown", "":
+		default:
+			return fmt.Errorf("%s: invalid state %q", g.ID, g.Status)
+		}
+		g.PlayStyle = intent.PlayStyle
+		if g.PlayStyle == "" {
+			g.PlayStyle = "finite"
+		}
+		last, _ := time.Parse(time.RFC3339, cache[g.ID].LastPlayed)
+		g.Recent = !last.IsZero() && !last.Before(now.AddDate(0, 0, -14)) && !last.After(now)
+		if intent.CompletedAt != "" {
+			if g.Finished != "" && g.Finished != intent.CompletedAt {
+				return fmt.Errorf("%s: conflicting completion dates, record a replay separately", g.ID)
+			}
+			g.Status = "completed"
+			g.Finished = intent.CompletedAt
+			g.ApproxYear = ""
+			g.SortYear = 0
+			g.Date = intent.CompletedAt
+			g.DateLabel = gameDateLabel(g.Date)
+		}
+		if err := normalizeRuns(&g); err != nil {
+			return err
+		}
+		visible := g.Playthroughs[:0]
+		for _, p := range g.Playthroughs {
+			if p.Status != "trialled" {
+				visible = append(visible, p)
+			}
+		}
+		if len(g.Playthroughs) > 0 && len(visible) == 0 && g.Status != "completed" {
+			continue
+		}
+		g.Playthroughs = visible
+		if len(g.Playthroughs) > 0 && intent.Status == "" {
+			lastRun := g.Playthroughs[len(g.Playthroughs)-1]
+			switch lastRun.Status {
+			case "want-to-play":
+				g.Status = "wanted"
+			case "playing", "paused", "dropped", "completed":
+				g.Status = lastRun.Status
+			}
+		}
+		acquired := g.Status != "wanted"
+		if intent.Wanted && g.Tracking == nil && g.Source == "" && g.Hours == nil && g.Finished == "" {
+			acquired = false
+		}
+		switch {
+		case intent.Dropped:
+			g.Status = "dropped"
+		case g.Status == "completed" || g.Status == "paused" || g.Status == "dropped":
+		case g.Status == "playing" && (intent.Status != "" || len(g.Playthroughs) > 0):
+		case g.PlayStyle == "continuous" && acquired:
+			g.Status = "open-ended"
+		case g.Status == "played" || g.Status == "unidentified" || g.Status == "unknown":
+			// A dated personal memory belongs in the record without claiming completion.
+		case !acquired:
+			g.Status = "wanted"
+		case g.Recent || (g.Status == "playing" && g.Tracking == nil && !g.Imported):
+			// Offline games keep their manual status without implying recent activity.
+			g.Status = "playing"
+		case len(g.Playthroughs) > 0 || g.Hours != nil && *g.Hours > 0:
+			g.Status = "played"
+		default:
+			g.Status = "backlog"
+		}
+		if g.Date == "" && g.ApproxYear == "" && len(g.Playthroughs) > 0 {
+			g.Date = g.Playthroughs[0].Finished
+			if g.Date == "" {
+				g.Date = g.Playthroughs[0].Date
+			}
+			g.DateLabel = gameDateLabel(g.Date)
+		}
+		if g.Date == "" && g.ApproxYear == "" && !last.IsZero() && !last.After(now) && g.Hours != nil && *g.Hours > 0 {
+			g.ActivityYear = last.In(time.FixedZone("IST", 19800)).Format("2006")
+			g.Date = g.ActivityYear
+			g.DateLabel = g.Date
+		}
+		// wanted only applies to an unacquired record; a matched library entry wins.
+		byID[g.ID] = g
+		if g.Status == "playing" || (g.Recent && g.Status == "open-ended") {
+			copy := g
+			copy.DisplayID = "now-" + g.ID
+			data.Playing = append(data.Playing, copy)
+		}
+		switch g.Status {
+		case "open-ended":
+			data.OpenEnded = append(data.OpenEnded, g)
+		case "playing":
+			// Current unfinished games already have a card in Playing now.
+			continue
+		case "wanted":
+			data.Wanted = append(data.Wanted, g)
+		case "dropped":
+			data.Dropped = append(data.Dropped, g)
+		case "backlog":
+			data.Backlog = append(data.Backlog, g)
+		default:
+			if g.Date == "" && (g.ApproxYear == "" || g.SortYear == 0) {
+				data.Undated = append(data.Undated, g)
+				continue
+			}
+			label := ""
+			if len(g.Date) >= 4 {
+				label = g.Date[:4]
+			}
+			key, _ := strconv.Atoi(label)
+			if g.ApproxYear != "" {
+				label = g.ApproxYear
+				key = g.SortYear
+			}
+			index := -1
+			for i := range data.Years {
+				if data.Years[i].Year == label {
+					index = i
+					break
+				}
+			}
+			if index < 0 {
+				data.Years = append(data.Years, GameYear{Year: label, ID: generateSlug(label), SortYear: key})
+				index = len(data.Years) - 1
+			}
+			data.Years[index].Games = append(data.Years[index].Games, g)
+		}
+	}
+	sort.SliceStable(data.Years, func(i, j int) bool { return data.Years[i].SortYear > data.Years[j].SortYear })
+	sort.SliceStable(data.Playing, func(i, j int) bool {
+		a, _ := time.Parse(time.RFC3339, cache[data.Playing[i].ID].LastPlayed)
+		b, _ := time.Parse(time.RFC3339, cache[data.Playing[j].ID].LastPlayed)
+		return a.After(b)
+	})
+	data.Playtime = nil
+	for _, g := range byID {
+		if g.Hours != nil && *g.Hours > 0 {
+			data.Playtime = append(data.Playtime, g)
+		}
+	}
+	sort.Slice(data.Playtime, func(i, j int) bool {
+		a, b := data.Playtime[i], data.Playtime[j]
+		if *a.Hours == *b.Hours {
+			return a.Title < b.Title
+		}
+		return *a.Hours > *b.Hours
+	})
 
 	return nil
 }

@@ -3,7 +3,7 @@
 This is a personal notebook that happens to be publicly readable: “for later,
 when i forget.” Keep highly personal stories with low real-world identifiability.
 Apply this across timeline, essays, games, books, photos, about, metadata, feeds,
-structured data, and future sections. Preserve the quiet dark notebook aesthetic: IBM Plex typography, compact
+structured data, and future sections. Preserve the quiet notebook aesthetic: IBM Plex typography, compact
 layouts, thin borders, and small offset frames.
 
 Keep experiences, interests, opinions, family relationships, borrowed objects,
@@ -35,3 +35,7 @@ never put new sensitive originals in a repository intended to be public.
 Ask: “Does this detail make the story meaningfully better, or does it mainly make
 the person easier to identify?” Keep the former; omit, generalize, or ask before
 publishing the latter. Follow explicit user approval for specific disclosures.
+
+Use short words for ordinary navigation, stats, and utility controls. Avoid generic
+controller, book, clock, filter, and similar icon sets; only use a distinctive icon
+when it meaningfully improves the design. Keep labels concise and understandable.

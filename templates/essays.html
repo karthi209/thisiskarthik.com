@@ -23,7 +23,7 @@
     <main class="page-main archive-page" id="main">
       <header class="section-header archive-intro--timeline">
         <h1>essays</h1>
-        <p class="section-deck">stuff that are too long to fit in timeline</p>
+        <p class="section-deck">{{len .Essays}} {{if eq (len .Essays) 1}}entry{{else}}entries{{end}}</p>
       </header>
 
       {{if .Essays}}
@@ -34,16 +34,11 @@
           <ol class="timeline-list">
             {{range .Posts}}
             <li class="timeline-item essay-index-item">
-              <div class="timeline-date">
-                <time datetime="{{.DateISO}}">
-                  <span class="timeline-month-marker">{{.Month}}</span>
-                  <span class="timeline-day">{{.Day}}</span>
-                  <span class="timeline-weekday">{{.WeekdayShort}}</span>
-                </time>
-              </div>
-              <article class="timeline-note essay-index-note" data-archive-number="{{.ArchiveNo}}">
-                <h3 class="timeline-entry-title"><a href="{{$.BasePath}}essays/{{.Slug}}">{{.Title}}</a></h3>
-                <p class="note-details"><span>long read</span><span>{{.ReadingTime}} min</span></p>
+              <article class="timeline-note essay-index-note">
+                <h3 class="timeline-entry-title"><a href="{{$.BasePath}}essays/{{.Slug}}" title="{{.ReadingTime}} min read">{{.Title}}</a></h3>
+                <time class="essay-index-date" datetime="{{.DateISO}}">{{.DateLabel}}</time>
+                <span class="essay-duration">{{.ReadingTime}} min</span>
+                {{if or .Category .Description}}<p class="essay-excerpt">{{with .Category}}<small>{{.}}</small>{{end}}{{.Description}}</p>{{end}}
               </article>
             </li>
             {{end}}

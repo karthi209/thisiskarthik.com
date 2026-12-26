@@ -1,0 +1,33 @@
+[
+  {
+    "title": "Worlds in games",
+    "entries": [
+      "essays/the-last-of-us-part-i-a-journey-worth-remembering",
+      "games/the-last-of-us-part-i",
+      "games/bloodborne",
+      "games/the-witcher-3"
+    ]
+  },
+  {
+    "title": "The Witcher",
+    "entries": [
+      "books/the-last-wish",
+      "books/sword-of-destiny",
+      "games/the-witcher-3"
+    ]
+  },
+  {
+    "title": "Moonlight",
+    "entries": [
+      "photos/moon-between-clouds",
+      "photos/moon-in-the-dark"
+    ]
+  },
+  {
+    "title": "Living with technology",
+    "entries": [
+      "essays/the-year-of-the-linux-desktop-is-here-old-man",
+      "essays/thats-it-im-done-with-smartwatches"
+    ]
+  }
+]

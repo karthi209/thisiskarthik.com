@@ -1,0 +1,59 @@
+.tram{font:400 .9rem/1.45 var(--sans);color:var(--ink);min-width:0}
+.tram [hidden],.tram .net :is(#g77,#path161,#path174,#g92,#g170){display:none!important}
+.tram button,.tram-links a{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;padding:6px 9px;text-decoration:none}
+.tram button:hover,.tram-links a:hover,.tram button[aria-pressed=true],.tram .active{background:var(--surface-container);color:var(--ink-gold)}
+.tram-links,.tram .row,.tram .bar,.tram #angles,.tram #types{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tram-links{border-block:1px solid var(--outline-variant);margin-bottom:18px;gap:12px}
+.tram-links a,.tram-links button{padding:9px 0}
+.tram-links a[aria-pressed=true]{box-shadow:inset 0 -2px var(--ink-gold);color:var(--ink-gold)}
+.tram-links a:last-child{margin-left:auto}
+.tram .map-panel,#studio{display:flex;border:1px solid var(--outline);box-shadow:3px 3px var(--surface),4px 4px var(--outline-variant)}
+.tram .map-panel{height:clamp(530px,69dvh,760px)}
+.tram aside{width:32%;min-width:225px;overflow:auto;padding:15px;background:var(--surface-container-low);border-right:1px solid var(--outline-variant)}
+.tram :is(h2,h3){font:500 1.48rem/1.2 var(--display);margin:5px 0 12px}
+.tram h3{font-size:1.26rem}
+.tram :is(small,.label,.credit,#note,#how){font:400 .78rem/1.45 var(--sans);color:var(--ink-muted,var(--ink))}
+.tram .credit{border-top:1px dotted var(--outline);padding-top:10px}
+.tram .search{position:relative}
+.tram .search svg{position:absolute;left:9px;top:10px}
+.tram input{width:100%;font:inherit;padding:8px 4px 8px 33px;background:var(--surface);color:inherit;border:1px solid var(--outline-variant)}
+.tram .row,.tram .bar{justify-content:space-between;margin:9px 0}
+.tram .row button{font-size:.8rem;text-decoration:underline}
+#list button{display:flex;align-items:center;text-align:left;gap:9px;width:100%;border-top:1px dotted var(--outline-variant);padding:9px 0;font:600 .84rem/1.3 var(--sans)}
+#list em{display:block;font:400 .77rem/1.5 var(--sans)}
+.tram i{display:inline-block;width:18px;height:4px;flex:none;margin-right:4px}
+.tram .dash{border-top:3px dashed #878b81}
+.tram .viewport{position:relative;flex:1;min-width:0;background:white;overflow:hidden;color:#23322e;margin:0}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;overflow:hidden}
+#canvas{position:absolute;transform-origin:0 0}
+#svg1,#plan,#poster{display:block;max-width:none;width:100%;height:100%}
+.net [data-stop]{pointer-events:bounding-box;cursor:pointer}
+.net .line{cursor:pointer}
+.tram .viewport :is(nav,.tools,#popup){position:absolute;background:var(--surface);color:var(--ink);border:1px solid var(--outline);padding:3px;box-shadow:2px 2px #0002}
+.tram .viewport nav{display:flex;left:10px;top:10px;font-size:.8rem}
+.tram .tools{bottom:12px;right:12px}
+.tram .tools button{display:grid;place-items:center;width:34px;height:34px;font-size:20px;padding:0}
+.tram #popup{left:10px;bottom:12px;max-width:76%;max-height:75%;overflow:auto;padding:12px;font-size:.8rem}
+.tram dialog{max-width:min(460px,90vw);background:var(--surface);color:inherit;border:1px solid var(--outline)}
+.tram dialog button,#popup button{float:right}
+.tram dialog::backdrop{background:#1118}
+.tram article{margin:0;padding:0}
+.tram article p,.tram dialog p{font:400 1rem/1.5 var(--display)}
+#studio{position:relative;height:clamp(320px,48dvh,600px);background:#f0efe6;margin:12px 0 20px}
+#studio img,#studio canvas{position:absolute;inset:0;object-fit:contain;width:100%;height:100%}
+.tram .records,.tram .notes{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.tram .records a{color:inherit;text-decoration:none;border-top:1px dotted var(--outline);padding:16px 0}
+.tram .records a:hover h3{text-decoration:underline}
+.tram .records p{margin:0}
+@media(max-width:720px){
+.tram .map-panel{flex-direction:column-reverse;height:auto}
+.tram .viewport{flex:none;height:54dvh;min-height:320px}
+.tram aside{width:100%;min-width:0;max-height:320px;border:0;border-top:1px solid var(--outline)}
+.tram aside :is(h2,.label){display:none}
+.tram .records,.tram .notes{display:block}
+.tram .records a{display:block}
+.tram-links{gap:10px;font-size:.8rem}
+.tram .viewport nav button{padding:6px}
+}
+
+.scene-caption{font-size:.8rem!important;opacity:.8}
