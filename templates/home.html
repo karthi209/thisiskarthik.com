@@ -5,13 +5,13 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline';">
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline';{{if .Playlists}} frame-src https://open.spotify.com;{{end}}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Writing, games, photographs and maps.">
   <title>for later, when i forget</title>
   {{template "site-styles" .}}
-  <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
   <link rel="alternate" type="application/rss+xml" href="{{.BasePath}}rss.xml" title="for later, when i forget">
 </head>
 
@@ -22,22 +22,37 @@
 
     <main class="page-main archive-page" id="main">
       <h1 class="sr-only">for later, when i forget</h1>
+      {{with .Notes}}<section class="home-notes" aria-labelledby="home-notes-heading">
+        <div class="home-notes-heading"><h2 id="home-notes-heading"><a href="{{$.BasePath}}notes/">notes</a></h2><a class="home-notes-all" href="{{$.BasePath}}notes/">all notes <span aria-hidden="true">→</span></a></div>
+        <div class="home-notes-latest">{{range .}}<a href="{{$.BasePath}}notes/#note-{{.ID}}"><time datetime="{{.DateISO}}">{{.Month}}{{if .Day}} {{.Day}}{{end}} · {{.Year}}</time><span>{{.Title}}</span></a>{{end}}</div>
+      </section>{{end}}
       <div class="front-page">
-        <section><h2><a href="{{.BasePath}}essays/">Recent essays</a></h2>
+        <section class="front-essays"><h2><a href="{{.BasePath}}essays/">Recent essays</a></h2>
           {{range .Essays}}<article><time datetime="{{.DateISO}}">{{.DateLabel}} · {{.ReadingTime}} min</time>
-          <h3><a href="{{$.BasePath}}essays/{{.Slug}}">{{.Title}}</a></h3>{{with .Description}}<p>{{.}}</p>{{end}}</article>{{end}}
+          <h3><a href="{{$.BasePath}}essays/{{.Slug}}">{{.Title}}</a></h3></article>{{end}}
         </section>
-        {{if .Games}}<section><h2><a href="{{.BasePath}}games/">Playing now</a></h2>
+        {{if .Games}}<section class="front-playing"><h2><a href="{{.BasePath}}games/">Playing now</a></h2>
           {{range .Games}}<a class="front-game" href="{{$.BasePath}}games/#now-{{.ID}}">{{template "game-kpi-cover" .}}<span>{{.Title}}{{with .HoursLabel}}<small>{{.}}</small>{{end}}</span></a>{{end}}
         </section>{{end}}
-        {{if .Photos}}<section class="front-prints"><h2><a href="{{.BasePath}}photos/">Photos</a></h2>
+        {{if .Photos}}<section class="front-prints front-photos"><h2><a href="{{.BasePath}}photos/">Photos</a></h2>
           {{range .Photos}}<a href="{{$.BasePath}}photos/{{.Slug}}/"><img src="{{.Image}}" alt="{{.ImageAlt}}" loading="lazy"></a>{{end}}
         </section>{{end}}
-        <section class="front-prints"><h2><a href="{{.BasePath}}maps/">Maps</a></h2>
+        <section class="front-prints front-maps"><h2><a href="{{.BasePath}}maps/">Maps</a></h2>
           <a href="{{.BasePath}}tamil-nadu-rail/"><img loading="lazy" src="{{.BasePath}}map-art/tamil-nadu-rail-preview.webp" alt="">Tamil Nadu railway map</a>
           <a href="{{.BasePath}}chennai-transit/"><img loading="lazy" src="{{.BasePath}}map-art/chennai-preview.webp" alt="">The Chennai train map</a>
           <a href="{{.BasePath}}madras-tramways/"><img loading="lazy" src="{{.BasePath}}map-art/tramways-preview.webp" alt="">Madras Tramways</a>
         </section>
+        {{with .Playlists}}<section class="front-playlists">
+          <h2>Spotify playlists</h2>
+          <ul class="playlist-shelf">{{range .}}<li>
+            <a href="{{.URL}}">{{.Title}} <span aria-hidden="true">↗</span></a>
+            <div class="playlist-player">
+              <iframe src="{{.EmbedURL}}" title="{{.Title}} on Spotify"
+                width="100%" height="352" allow="encrypted-media"></iframe>
+            </div>
+          </li>{{end}}</ul>
+          <script defer src="{{$.BasePath}}js/playlist.js"></script>
+        </section>{{end}}
       </div>
       {{template "site-footer" .}}
     </main>

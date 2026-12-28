@@ -1,0 +1,36 @@
+{{define "notes.html"}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Small notes from the notebook.">
+  <title>notes — for later, when i forget</title>
+  {{template "site-styles" .}}
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
+</head>
+<body class="notes-page">
+  <a class="skip-link" href="#main">Skip to notes</a>
+  <div class="page-shell">
+    {{template "site-header" .}}
+    <main class="page-main archive-page" id="main">
+      <p class="notes-back"><a href="{{.BasePath}}">← home</a></p>
+      <header class="section-header"><h1>notes</h1><p class="section-deck">Small moments, kept for later.</p></header>
+      {{if .Notes}}
+      <div class="notes-list">
+        {{range .Notes}}
+        <details class="notes-entry" id="note-{{.ID}}">
+          <summary><time datetime="{{.DateISO}}">{{.Month}}{{if .Day}} {{.Day}}{{end}} · {{.Year}}</time><span>{{.Title}}</span></summary>
+          <div class="notes-content">{{.Content}}</div>
+        </details>
+        {{end}}
+      </div>
+      {{else}}<p>Nothing here yet.</p>{{end}}
+      {{template "site-footer" .}}
+    </main>
+  </div>
+  <script src="{{.BasePath}}js/notes.js" defer></script>
+</body>
+</html>
+{{end}}

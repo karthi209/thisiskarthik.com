@@ -11,7 +11,7 @@
   <meta name="description" content="{{.Post.Title}} — for later, when i forget">
   <title>{{.Post.Title}} — for later, when i forget</title>
   {{template "site-styles" .}}
-  <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
   <link rel="alternate" type="application/rss+xml" href="{{.BasePath}}rss.xml" title="for later, when i forget">
 </head>
 
@@ -27,24 +27,23 @@
           <h1>{{.Post.Title}}</h1>
           <p class="post-meta">
             {{.Post.DateLabel}}
-            {{if .Post.Category}} · {{.Post.Category}}{{end}}
+            {{if .Post.Category}} · <span class="post-category">{{.Post.Category}}</span>{{end}}
           </p>
         </header>
 
-        <div class="essay-layout{{if lt (len .Post.Outline) 3}} essay-layout--solo{{end}}">
-        {{if ge (len .Post.Outline) 3}}
+        <div class="essay-layout{{if not .Post.Outline}} essay-layout--solo{{end}}">
+        {{if .Post.Outline}}
         <details class="essay-contents" open><summary>On this page</summary><nav aria-label="Essay contents"><ol>
           {{range .Post.Outline}}<li{{if .Subsection}} class="contents-subsection"{{end}}><a href="#{{.ID}}">{{.Label}}</a></li>{{end}}
         </ol></nav></details>
         {{end}}
-        <div class="essay-body{{if lt (len .Post.Outline) 3}} essay-body--solo{{end}}{{if .Post.HasNotes}} has-margin-notes{{end}}">
+        <div class="essay-body{{if not .Post.Outline}} essay-body--solo{{end}}">
         {{if .Post.Content}}
         {{.Post.Content}}
         {{else}}
         <p>Content not available.</p>
         {{end}}
         </div></div>
-      {{template "threads" .Post.Threads}}
       </article>
 
       {{template "site-footer" .}}

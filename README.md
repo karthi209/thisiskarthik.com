@@ -2,11 +2,11 @@
 
 a small static journal by karthik.
 
-the homepage selects recent essays, current games, photos and maps. the complete writing archive is at /essays/. journal source files are retained in source and are no longer rendered as a public timeline.
+the homepage selects recent notes, essays, current games, photos and maps. longer writing lives at /essays/; reviewed short notes have their own home at /notes/.
 
 ## the shape
 
-- `content/journal/` retains earlier notes; the generator no longer renders them.
+- `content/journal/` retains earlier notes; reviewed, text-only public copies live in `content/notes/`.
 - `content/posts/` holds longer essays.
 - `content/books.json` holds the reading log at `/books`.
 - `content/games.json` holds the personal game archive at `/games`; optional `content/game-stats.json` holds provider observations (workflow in `content/GAMES.md`).
@@ -59,7 +59,7 @@ ratings, and statistics are documented in `content/BOOKS.md`.
 
 ## design
 
-the site is a dark, compact notebook informed by [Gwern's typography and monochrome design](https://gwern.net/design). Source Serif 4 carries the writing and headings; IBM Plex Sans handles controls and marginal contents, and Plex Mono handles dates and archival metadata. Color-e-ink-inspired neutral surfaces, brick-red links, muted teal annotations and reading controls, small-cap headings, and thin rules keep the focus on the words and real book and game covers. Prose follows a 20px desktop / 18px mobile scale with responsive leading. Timeline photos stay small and open in a keyboard-accessible viewer. The reading panel offers Book, Compact, and Large print presets, a live type sample, size/spacing/measure controls, saved theme preferences, reset, and a quiet view that hides navigation and contents; essays with several sections gain a collapsible contents list and section links. The timeline groups entries by month, tracks the current month in its margin, and folds long notes with native disclosures. Photos sit as small muted previews; their viewer offers previous/next, keyboard navigation, and zoom without altering the originals. Essays have a slim reading-progress rule and alternating sunburst, asterism, and three-star section breaks. The essays index is a compact list with inline dates and stationary excerpt previews on hover or keyboard focus. About uses a centered 64ch text measure and an opening initial; prose uses first-line indents rather than blank lines between paragraphs, with widow/orphan controls for print. Existing author asides are Markdown footnotes, enhanced into margin notes on wide screens and inline disclosures on phones. Related-memory links are manually curated at the end of essays. Elements remain straight and stationary on hover. Fonts are local, with their licenses in `static/fonts/`.
+the site is a dark, compact notebook informed by [Gwern's typography and monochrome design](https://gwern.net/design). Source Serif 4 carries the writing and headings; IBM Plex Sans handles controls and marginal contents, and Plex Mono handles dates and archival metadata. Color-e-ink-inspired neutral surfaces, brick-red links, muted teal annotations and reading controls, small-cap headings, and thin rules keep the focus on the words and real book and game covers. Prose follows a 20px desktop / 18px mobile scale with responsive leading. Timeline photos stay small and open in a keyboard-accessible viewer. The reading panel offers Book, Compact, and Large print presets, a live type sample, size/spacing/measure controls, saved theme preferences, reset, and a quiet view that hides navigation and contents; essays with several sections gain a collapsible contents list and section links. The timeline groups entries by month, tracks the current month in its margin, and folds long notes with native disclosures. Photos sit as small muted previews; their viewer offers previous/next, keyboard navigation, and zoom without altering the originals. Essays have a slim reading-progress rule and alternating sunburst, asterism, and three-star section breaks. The essays index is a compact list with inline dates and stationary excerpt previews on hover or keyboard focus. About uses a centered 64ch text measure and an opening initial; prose uses first-line indents rather than blank lines between paragraphs, with widow/orphan controls for print. Existing author asides are ordinary Markdown footnotes at the end of essays. Elements remain straight and stationary on hover. Fonts are local, with their licenses in `static/fonts/`.
 
 The muted palette also draws on [Kobo’s colour-screen examples](https://help.kobo.com/hc/en-us/articles/18025082610071-About-the-colour-screen): neutral reading ink, softly coloured cover art, brick for links, and teal for annotation and selection states. Light and dark themes have separate contrast-checked inks; images are never inverted.
 
@@ -81,6 +81,7 @@ make games-sync # reconcile Steam + Lutris; completed records stay manual
 make games-import # alias for games-sync
 make note       # create a source-only note (not published on the site)
 make preview    # local dev server on port 5174
+make preview-sizes # run alongside make preview for width controls on port 5175
 make serve      # same as preview
 make clean      # remove public/
 make optimize   # optimize content/images to webp

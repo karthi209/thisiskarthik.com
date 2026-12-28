@@ -9,7 +9,7 @@
   <meta name="description" content="games played, borrowed, forgotten, and remembered.">
   <title>games — for later, when i forget</title>
   {{template "site-styles" .}}
-  <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
 </head>
   <body class="games-page collection-page collection-page--games">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -85,7 +85,7 @@
         <h2 id="hold-heading">On hold <small>{{len .}}</small></h2>
         <ul class="diary-list">
           {{range .}}<li data-hold-id="{{.ID}}"><a class="diary-link" href="#game-{{.ID}}">
-            {{if or .PortraitURL .CoverURL}}<img src="{{or .PortraitURL .CoverURL}}" alt="" loading="lazy" decoding="async">{{else}}<span class="blank-cover"></span>{{end}}
+            <span class="diary-cover">{{if or .PortraitURL .CoverURL}}<img src="{{or .PortraitURL .CoverURL}}" alt="" loading="lazy" decoding="async">{{else}}<span class="blank-cover"></span>{{end}}</span>
             <span class="diary-title">{{.Title}}</span>
           </a></li>{{end}}
         </ul>
@@ -93,7 +93,7 @@
       {{end}}
       <div hidden>{{template "game-cards" .Wanted}}</div>
       {{template "site-footer" .}}
-      <script src="{{.BasePath}}js/collections.js?v=44"></script>
+      <script src="{{.BasePath}}js/collections.js?v=46"></script>
         </main>
       </div>
     </div>
@@ -141,7 +141,7 @@
     <div class="game-entry-writing">
       {{if or .OriginalRelease .Platform}}<p class="game-kicker">{{if .OriginalRelease}}<time datetime="{{.OriginalRelease}}" aria-label="Released {{.OriginalReleaseLabel}}">{{.OriginalReleaseLabel}}</time>{{end}}{{if and .OriginalRelease .Platform}} / {{end}}{{.Platform}}</p>{{end}}
       {{if .Tier.Grade}}<p class="game-archive-tier"><span class="sr-only">Tier </span>{{.Tier.Grade}}</p>{{end}}
-      <p class="game-entry-status"><span class="collection-status">{{if eq .Status "open-ended"}}Open-ended{{else if eq .Status "wanted"}}Want to play{{else if eq .Status "backlog"}}Backlogged{{else if eq .Status "playing"}}Currently playing{{else if eq .Status "completed"}}{{.CompletionLabel}}{{else if eq .Status "paused"}}Paused{{else if eq .Status "dropped"}}Dropped{{else if eq .Status "unidentified"}}Unidentified{{else if eq .Status "unknown"}}Status unrecorded{{else}}Played{{end}}</span></p>
+      {{if and .Status (ne .Status "unknown")}}<p class="game-entry-status"><span class="collection-status">{{if eq .Status "open-ended"}}Open-ended{{else if eq .Status "wanted"}}Want to play{{else if eq .Status "backlog"}}Backlogged{{else if eq .Status "playing"}}Currently playing{{else if eq .Status "completed"}}{{.CompletionLabel}}{{else if eq .Status "paused"}}Paused{{else if eq .Status "dropped"}}Dropped{{else if eq .Status "unidentified"}}Unidentified{{else if eq .Status "unknown"}}Status unrecorded{{else}}Played{{end}}</span></p>{{end}}
       {{if .Hours}}<p class="game-main-hours"><strong>{{.HoursLabel}}</strong><span>Playtime</span></p>{{end}}
       {{with .Edition}}<p>{{.}}</p>{{end}}
       {{if .Label}}<p class="game-personal-label">{{.Label}}</p>{{end}}
@@ -160,10 +160,12 @@
         </li>{{end}}</ol>
       </section>{{end}}
       {{if .HoursNote}}<p class="game-history-note">{{.HoursNote}}</p>{{end}}
-      {{with .Archive}}<div class="game-archive-items">{{range .}}<section class="game-archive-item">
-        {{with .Title}}<h3>{{.}}</h3>{{end}}
+      {{with .Archive}}<div class="game-archive-items">{{range .}}<section class="game-archive-item{{if eq .Kind "log"}} game-log{{end}}">
+        {{if .Spoiler}}<details class="game-spoiler"><summary>{{if .Date}}<time datetime="{{.Date}}">{{.DateLabel}}</time>{{end}}{{if .Title}}{{.Title}}{{else}}Spoiler{{end}} <span class="game-spoiler-hint">· spoiler</span></summary>
+        {{else}}{{if .Date}}<time class="game-log-date" datetime="{{.Date}}">{{.DateLabel}}</time>{{end}}{{with .Title}}<h3>{{.}}</h3>{{end}}{{end}}
         {{if .IsImage}}<figure><img src="{{.URL}}" alt="{{.Alt}}" loading="lazy" decoding="async">{{with .Text}}<figcaption>{{.}}</figcaption>{{end}}</figure>
         {{else}}{{with .Text}}<p>{{.}}</p>{{end}}{{if .URL}}<a href="{{.URL}}" download>Download{{with .Title}} {{.}}{{end}}</a>{{end}}{{end}}
+        {{if .Spoiler}}</details>{{end}}
       </section>{{end}}</div>{{end}}
     </div>
   </div>

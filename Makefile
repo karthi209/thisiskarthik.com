@@ -74,3 +74,8 @@ games-sync:
 
 games-import:
 	@$(MAKE) games-sync
+
+.PHONY: preview-sizes
+preview-sizes:
+	@echo "Preview widths at http://127.0.0.1:5175/ with make preview running on port 5174"
+	@python3 -m http.server 5175 --bind 127.0.0.1 --directory scripts/preview

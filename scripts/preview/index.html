@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notebook preview</title>
+<style>
+  body { margin: 0; background: #17151f; color: #f7eae2; font: 14px monospace; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px; }
+  button, a { font: inherit; color: inherit; padding: 0 10px; line-height: 42px; }
+  button { background: #2c2938; border: 1px solid #64566b; cursor: pointer; }
+  button[aria-pressed=true] { background: #e3b3c3; color: #25212f; }
+  iframe { display: block; margin: auto; border: 0; outline: 1px solid #64566b; }
+</style>
+<nav aria-label="Preview width">
+  <button>320</button><button>390</button><button aria-pressed="true">412</button>
+  <button>768</button><button>Full</button>
+  <a href="http://127.0.0.1:5174/" target="_blank" rel="noopener">Open site ↗</a>
+</nav>
+<iframe title="Local notebook" src="http://127.0.0.1:5174/" width="412" height="924"></iframe>
+<script>
+  const frame = document.querySelector('iframe');
+  const buttons = document.querySelectorAll('button');
+  for (const button of buttons) {
+    button.onclick = () => {
+      for (const item of buttons) item.setAttribute('aria-pressed', item === button);
+      frame.width = button.textContent === 'Full' ? '100%' : button.textContent;
+    };
+  }
+</script>
+</html>

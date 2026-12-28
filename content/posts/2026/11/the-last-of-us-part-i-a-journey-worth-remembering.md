@@ -202,9 +202,4 @@ Without hesitation.
 
 My rating: 4.5/5.
 
-## Related memories
-
-- [The Last of Us Part I on the games shelf](/games/#game-the-last-of-us-part-i) — the rating and play record.
-- [The Last of Us Part II on the games shelf](/games/#game-the-last-of-us-part-ii) — the next part of the story.
-
 [^hospital]: Poor doctor. Poor Marlene.

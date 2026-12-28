@@ -23,6 +23,7 @@ if grep -RqiE 'user-scalable=no|maximum-scale=1' public templates --include='*.h
 fi
 
 for page in \
+  public/notes/index.html \
   public/games/index.html \
   public/books/index.html \
   public/photos/index.html
@@ -35,6 +36,8 @@ done
 
 grep -q "@media (prefers-reduced-motion: reduce)" static/css/site.css
 grep -q 'class="front-page"' public/index.html
+grep -q 'href="/notes/#note-' public/index.html
+grep -q 'class="notes-entry" id="note-' public/notes/index.html
 grep -q 'aria-current="page">essays' public/essays/index.html
 if grep -Eq 'id="note-|class="timeline-index"|>timeline</a>' public/index.html; then
   echo "Removed journal timeline leaked into Home." >&2

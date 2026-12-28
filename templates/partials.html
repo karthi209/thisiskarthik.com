@@ -1,20 +1,15 @@
 {{define "site-header"}}
   <header class="site-header">
     <div class="journal-identity">
-      <a class="horizon" href="{{.BasePath}}images/sierra-nevada-full.webp" aria-label="View the full painting, Among the Sierra Nevada, California" data-caption="Among the Sierra Nevada, California · Albert Bierstadt, 1868">
-        <img src="{{.BasePath}}images/sierra-nevada.webp" alt="Sunlight falling through clouds over a mountain lake, a waterfall and deer along the shore." width="2240" height="710">
-        <span>full view ↗</span>
-      </a>
+      <div class="masthead-scene" aria-hidden="true">
+        <span class="masthead-moon"></span>
+        <span class="masthead-cloud"></span>
+        <span class="masthead-hills"></span>
+        <span class="masthead-lights"></span>
+        <span class="masthead-stars"></span>
+      </div>
       <a class="site-title" href="{{.BasePath}}" aria-label="for later, when i forget — by karthik">
-        <svg class="disk" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
-          <path fill="#ff8651" d="M1 1h26v2h2v2h2v26H1z"/>
-          <path fill="#191b1e" d="M6 1h18v12H6zM5 17h22v14H5z"/>
-          <path fill="#c1c2b8" d="M10 1h13v11H10z"/>
-          <path fill="#191b1e" d="M17 2h4v8h-4zM2 27h2v2H2zM28 27h2v2h-2z"/>
-          <path fill="#fff0cd" d="M6 18h20v13H6z"/>
-          <path stroke="#494743" d="M9 21.5h14m-14 3h11"/>
-          <path stroke="#e25936" stroke-width="3" d="M6 29.5h20"/>
-        </svg>
+        <img class="masthead-mark" src="{{.BasePath}}images/notebook-lantern.png" width="40" height="40" alt="">
         <span class="masthead-name">for later, when i forget</span>
         <span class="masthead-byline">by karthik</span>
       </a>
@@ -50,8 +45,10 @@
 
 {{define "site-footer"}}
   <footer class="site-footer">
+    <div class="footer-scene" aria-hidden="true"><img src="{{.BasePath}}images/footer-night-train.svg" alt="" width="176" height="40"></div>
     <p>© {{if eq .PageType "meta"}}{{.BuildYear}}{{else}}2026{{end}} karthik</p>
     <nav aria-label="Footer">
+      <a href="{{.BasePath}}notes/">notes</a>
       <a href="{{.BasePath}}about">about</a>
       <a href="{{.BasePath}}meta">meta</a>
       <a href="{{.BasePath}}rss.xml">rss</a>
@@ -61,9 +58,12 @@
 
 {{define "site-styles"}}
 <link rel="preload" href="{{.BasePath}}fonts/ibm-plex-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{.BasePath}}fonts/ibm-plex-sans-semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{.BasePath}}fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
+{{if or (eq .PageType "home") (eq .PageType "games") (eq .PageType "books") (eq .PageType "essays") (eq .PageType "post")}}<link rel="preload" href="{{.BasePath}}fonts/eb-garamond-roman-variable.woff2" as="font" type="font/woff2" crossorigin>{{end}}
 <script src="{{.BasePath}}js/preferences.js?v=1"></script>
-<script src="{{.BasePath}}js/reading.js?v=13" defer></script>
-<link href="{{.BasePath}}css/site.css?v=150" rel="stylesheet" type="text/css">
+<script src="{{.BasePath}}js/reading.js?v=14" defer></script>
+<link href="{{.BasePath}}css/site.css?v=189" rel="stylesheet" type="text/css">
 {{end}}
 
 {{define "collection-rating"}}
@@ -128,16 +128,4 @@
           <div class="game-filter-chips" aria-label="Active filters"></div><button type="button" class="game-filter-clear" title="Clear filters" aria-label="Clear filters" hidden>Clear</button><p class="game-result-count" role="status" aria-live="polite"></p></div>
       </div>
       <div id="game-browser-results" hidden></div>
-{{end}}
-
-{{define "threads"}}
-{{with .}}<aside class="threads" aria-label="Related entries">
-  {{range .}}<section>
-    <h3>{{.Title}}</h3>
-    <ul>{{range .Links}}<li><a href="{{.URL}}">
-      {{if .Cover}}<img src="{{.Cover}}" width="32" height="48" alt="" loading="lazy">{{end}}
-      <span><small>{{.Kind}}</small>{{.Title}}</span>
-    </a></li>{{end}}</ul>
-  </section>{{end}}
-</aside>{{end}}
 {{end}}

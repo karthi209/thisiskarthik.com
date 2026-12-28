@@ -9,7 +9,7 @@
   <meta name="description" content="books read, being read, and saved for another day.">
   <title>books — for later, when i forget</title>
   {{template "site-styles" .}}
-  <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
 </head>
 <body class="games-page books-page collection-page collection-page--books">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
           </section></div>
         </section>
         {{template "site-footer" .}}
-      <script src="{{.BasePath}}js/collections.js?v=32"></script>
+      <script src="{{.BasePath}}js/collections.js?v=46"></script>
       </main>
     </div>
   </div>
@@ -64,7 +64,6 @@
         {{if .Notes}}<section class="game-personal-section"><h3>My notes</h3><p class="game-thoughts">{{.Notes}}</p></section>{{end}}
         <dl class="game-play-history">{{if .Started}}<div><dt>Started</dt><dd>{{.StartedLabel}}</dd></div>{{end}}{{if .Finished}}<div><dt>Finished</dt><dd>{{.FinishedLabel}}</dd></div>{{end}}{{if .Pages}}<div><dt>Pages</dt><dd>{{.Pages}}</dd></div>{{end}}</dl>
         <p class="collection-more-info"><a href="https://www.goodreads.com/search?q={{.Title | urlquery}}+{{.Author | urlquery}}" target="_blank" rel="noopener noreferrer">Find on Goodreads <span class="collection-link-context"> (opens in a new tab)</span></a></p>
-      {{template "threads" .Threads}}
       </div></div>
     </details>
   </li>{{end}}

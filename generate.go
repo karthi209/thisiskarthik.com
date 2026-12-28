@@ -210,13 +210,17 @@ func normalizeRuns(g *Game) error {
 }
 
 type GameArchiveItem struct {
-	Kind  string `json:"kind"`
-	Title string `json:"title,omitempty"`
-	Text  string `json:"text,omitempty"`
-	File  string `json:"file,omitempty"`
-	Alt   string `json:"alt,omitempty"`
-	URL   string `json:"-"`
+	Kind    string `json:"kind"`
+	Date    string `json:"date,omitempty"`
+	Spoiler bool   `json:"spoiler,omitempty"`
+	Title   string `json:"title,omitempty"`
+	Text    string `json:"text,omitempty"`
+	File    string `json:"file,omitempty"`
+	Alt     string `json:"alt,omitempty"`
+	URL     string `json:"-"`
 }
+
+func (a GameArchiveItem) DateLabel() string { return gameDateLabel(a.Date) }
 
 func (a GameArchiveItem) IsImage() bool { return a.Kind == "screenshot" || a.Kind == "photo" }
 
@@ -1160,6 +1164,7 @@ type Frontmatter struct {
 
 // JournalEntry is a short, title-optional note that lives directly on the timeline.
 type JournalEntry struct {
+	ID           string
 	Title        string
 	Content      template.HTML
 	Date         time.Time
@@ -1334,6 +1339,12 @@ type EssaysPageData struct {
 	GroupedEssays []YearGroup
 }
 
+type NotesPageData struct {
+	PageType string
+	BasePath string
+	Notes    []JournalEntry
+}
+
 type YearGroup struct {
 	Year  string
 	Count int
@@ -1349,7 +1360,6 @@ type PostTemplateData struct {
 	Threads      []Thread `json:"-"`
 	Description  string
 	Outline      []EssayHeading
-	HasNotes     bool
 	Title        string
 	Slug         string
 	DateLabel    string
@@ -1540,14 +1550,6 @@ func main() {
 		fmt.Fprintf(os.Stderr, "books: %v\n", err)
 		os.Exit(1)
 	}
-	rawThreads, err := os.ReadFile(filepath.Join(contentDir, "threads.json"))
-	if err == nil {
-		err = connectThreads(rawThreads, postTemplateData, games, books, photos)
-	}
-	if err != nil && !os.IsNotExist(err) {
-		fmt.Fprintf(os.Stderr, "threads: %v\n", err)
-		os.Exit(1)
-	}
 	if err := writeTemplate(templates, "games.html", filepath.Join(outputDir, "games", "index.html"), games); err != nil {
 		fmt.Fprintf(os.Stderr, "games: %v\n", err)
 		os.Exit(1)
@@ -1574,6 +1576,10 @@ func main() {
 	fmt.Println("▓▓ GENERATING PAGES...")
 	if err := generateEssaysPage(templates, postTemplateData, groupedEssays, games.Playing, photos); err != nil {
 		fmt.Printf("▓▓ ERROR: essays page failed: %v\n", err)
+	}
+	if err := generateNotesPage(templates); err != nil {
+		fmt.Fprintf(os.Stderr, "notes: %v\n", err)
+		os.Exit(1)
 	}
 
 	for _, post := range postTemplateData {
@@ -1771,6 +1777,39 @@ func loadTemplates() (*template.Template, error) {
 	return tmpl, nil
 }
 
+type HomePlaylist struct {
+	Title    string `json:"title"`
+	URL      string `json:"url"`
+	EmbedURL string `json:"-"`
+}
+
+func loadHomePlaylists(path string) ([]HomePlaylist, error) {
+	raw, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var playlists []HomePlaylist
+	if err := json.Unmarshal(raw, &playlists); err != nil {
+		return nil, fmt.Errorf("read playlists: %w", err)
+	}
+	playlistPath := regexp.MustCompile(`^/playlist/[A-Za-z0-9]+$`)
+	for i := range playlists {
+		p := &playlists[i]
+		link, err := url.Parse(strings.TrimSpace(p.URL))
+		p.Title = strings.TrimSpace(p.Title)
+		if err != nil || p.Title == "" || link.Scheme != "https" ||
+			link.Host != "open.spotify.com" || link.User != nil || !playlistPath.MatchString(link.EscapedPath()) {
+			return nil, fmt.Errorf("playlist %d needs a title and an https://open.spotify.com/playlist/ link", i+1)
+		}
+		p.URL = "https://open.spotify.com" + link.Path
+		p.EmbedURL = "https://open.spotify.com/embed" + link.Path + "?theme=0"
+	}
+	return playlists, nil
+}
+
 func generateEssaysPage(templates *template.Template, posts []PostTemplateData, grouped []YearGroup, playing []Game, photos []PhotoEntry) error {
 	data := EssaysPageData{
 		PageType:      "essays",
@@ -1780,20 +1819,51 @@ func generateEssaysPage(templates *template.Template, posts []PostTemplateData, 
 		GroupedEssays: grouped,
 	}
 
+	playlists, err := loadHomePlaylists(filepath.Join(contentDir, "playlists.json"))
+	if err != nil {
+		return err
+	}
+	notes, err := loadPublicNotes()
+	if err != nil {
+		return err
+	}
 	home := struct {
 		PageType, BasePath string
 		Essays             []PostTemplateData
 		Games              []Game
 		Photos             []PhotoEntry
-	}{PageType: "home", BasePath: basePath, Games: playing[:min(4, len(playing))], Photos: photos[:min(3, len(photos))]}
+		Playlists          []HomePlaylist
+		Notes              []JournalEntry
+	}{
+		PageType: "home", BasePath: basePath, Games: playing[:min(4, len(playing))],
+		Photos: photos[:min(3, len(photos))], Playlists: playlists, Notes: notes[:min(2, len(notes))],
+	}
 	for _, year := range grouped {
 		home.Essays = append(home.Essays, year.Posts...)
 	}
-	home.Essays = home.Essays[:min(3, len(home.Essays))]
+	home.Essays = home.Essays[:min(4, len(home.Essays))]
 	if err := writeTemplate(templates, "home.html", filepath.Join(outputDir, "index.html"), home); err != nil {
 		return err
 	}
 	return writeTemplate(templates, "essays.html", filepath.Join(outputDir, "essays", "index.html"), data)
+}
+
+func loadPublicNotes() ([]JournalEntry, error) {
+	notes, err := loadJournalEntries(filepath.Join(contentDir, "notes"))
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	return notes, err
+}
+
+func generateNotesPage(templates *template.Template) error {
+	notes, err := loadPublicNotes()
+	if err != nil {
+		return err
+	}
+	return writeTemplate(templates, "notes.html", filepath.Join(outputDir, "notes", "index.html"), NotesPageData{
+		PageType: "notes", BasePath: basePath, Notes: notes,
+	})
 }
 
 func generatePostPage(templates *template.Template, post PostTemplateData) error {
@@ -1900,12 +1970,8 @@ func writeTemplate(templates *template.Template, templateName, outputPath string
 		return fmt.Errorf("template execution failed: %w", err)
 	}
 
-	// Format HTML
-	formattedHTML, err := formatHTML(reserveImageSpace(buf.Bytes()))
-	if err != nil {
-		// If formatting fails, use original (non-critical)
-		formattedHTML = buf.Bytes()
-	}
+	// Preserve template whitespace and avoid inflating pages with generated indentation.
+	formattedHTML := reserveImageSpace(buf.Bytes())
 
 	// Write formatted HTML to file
 	if err := os.WriteFile(outputPath, formattedHTML, 0644); err != nil {
@@ -2088,13 +2154,18 @@ func processJournalFile(path string) (JournalEntry, error) {
 	}
 
 	image := rewriteAssetPath(meta["image"])
+	dateISO, day := entryDate.Format("2006-01-02"), entryDate.Format("02")
+	if len(dateValue) == len("2006-01") {
+		dateISO, day = entryDate.Format("2006-01"), ""
+	}
 
 	return JournalEntry{
+		ID:           generateSlug(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))),
 		Title:        meta["title"],
 		Content:      template.HTML(htmlContent),
 		Date:         entryDate,
-		DateISO:      entryDate.Format("2006-01-02"),
-		Day:          entryDate.Format("02"),
+		DateISO:      dateISO,
+		Day:          day,
 		Month:        entryDate.Format("Jan"),
 		Weekday:      strings.ToLower(entryDate.Format("Monday")),
 		WeekdayShort: strings.ToLower(entryDate.Format("Mon")),
@@ -2133,7 +2204,7 @@ func parseJournalDate(dateValue, timeValue string) (time.Time, error) {
 	if timeValue != "" && !strings.Contains(dateValue, "T") {
 		dateValue += "T" + strings.TrimSpace(timeValue)
 	}
-	for _, layout := range []string{time.RFC3339, "2006-01-02T15:04", "2006-01-02 15:04", "2006-01-02"} {
+	for _, layout := range []string{time.RFC3339, "2006-01-02T15:04", "2006-01-02 15:04", "2006-01-02", "2006-01"} {
 		if parsed, err := time.Parse(layout, dateValue); err == nil {
 			return parsed, nil
 		}
@@ -2877,18 +2948,15 @@ func prepareEssay(post PostTemplateData) PostTemplateData {
 	headings := regexp.MustCompile(`<h([23]) id="([^"]+)"[^>]*>(.*?)</h[23]>`)
 	tags := regexp.MustCompile(`<[^>]+>`)
 	for _, h := range headings.FindAllStringSubmatch(source, -1) {
-		if h[2] != "related-memories" {
-			post.Outline = append(post.Outline, EssayHeading{h[2], tags.ReplaceAllString(h[3], ""), h[1] == "3"})
-		}
+		post.Outline = append(post.Outline, EssayHeading{h[2], tags.ReplaceAllString(h[3], ""), h[1] == "3"})
 	}
-	post.HasNotes = strings.Contains(source, `class="footnote-ref"`)
 	opening := regexp.MustCompile(`<p>([A-Z][^<]*)`)
 	if loc := opening.FindStringIndex(source); loc != nil {
 		source = source[:loc[0]] + strings.Replace(source[loc[0]:], "<p>", `<p class="essay-opening">`, 1)
 	}
 	n := 0
 	source = headings.ReplaceAllStringFunc(source, func(h string) string {
-		if !strings.HasPrefix(h, "<h2") || strings.Contains(h, `id="related-memories"`) {
+		if !strings.HasPrefix(h, "<h2") {
 			return h
 		}
 		n++
@@ -3013,15 +3081,18 @@ func prepareHistory(games []Game, stats gamestats.Cache) error {
 		for j := range g.Archive {
 			item := &g.Archive[j]
 			switch item.Kind {
-			case "screenshot", "photo", "note", "build", "choice", "save", "soundtrack", "hardware":
+			case "log", "screenshot", "photo", "note", "build", "choice", "save", "soundtrack", "hardware":
 			default:
 				return fmt.Errorf("%s: invalid archive item kind", g.ID)
+			}
+			if _, err := gameDate(item.Date); err != nil {
+				return fmt.Errorf("%s: invalid archive date: %w", g.ID, err)
 			}
 			if strings.TrimSpace(item.Title) == "" && strings.TrimSpace(item.Text) == "" && item.File == "" {
 				return fmt.Errorf("%s: empty archive item", g.ID)
 			}
 			if item.File != "" {
-				if strings.Contains(item.File, "..") || strings.ContainsAny(item.File, `\?#`) {
+				if strings.Contains(item.File, "..") || strings.ContainsAny(item.File, `\?#%`) {
 					return fmt.Errorf("%s: invalid archive file", g.ID)
 				}
 				if item.IsImage() && (!strings.HasPrefix(item.File, "images/") || strings.TrimSpace(item.Alt) == "") {
@@ -3125,6 +3196,11 @@ func applyGameIntentions(data *GamesPageData, dir string, cache gamestats.Cache,
 			continue
 		}
 		known[g.ID] = true
+		planned := []Game{g}
+		if err := prepareHistory(planned, cache); err != nil {
+			return err
+		}
+		g = planned[0]
 		g.Status = "wanted"
 		all = append(all, g)
 	}

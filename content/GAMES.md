@@ -336,3 +336,21 @@ its rating or inventing a date. `archived_copy` records a personal archival copy
 separately from `ownership` and `format`. Use `unknown` when a copy is known but
 its play status is not. Existing `started`, `played`, `finished`, `playthroughs`,
 `notes`, `platform`, `favorite`, and tracked playtime fields remain optional.
+
+Game records may contain an optional `archive` list. Each entry has a `kind`
+(`note`, `screenshot`, `photo`, `build`, `choice`, `save`, `soundtrack`, or
+`hardware`) and optional `title` and `text`. Screenshot and photo entries use
+an `images/` file and descriptive `alt` text. Save entries may link to a local
+`game-files/` file under `static/`. These files are published with the site, so
+review their contents before adding them. Review each personal photograph and
+follow the image privacy instructions in AGENTS.md before publishing it.
+Soundtrack entries are text notes, not audio uploads. Empty entries are rejected.
+
+To keep a game log, add an item to that game's `archive` list in
+`content/games.json` or `content/games-backlog.json`. For example, the shape is
+`{"kind":"log", "date":"2026-12-27", "title":"A title", "text":"Your own notes", "spoiler":true}`.
+The date, title and spoiler flag are optional. Write about a boss, a build,
+a choice, or whatever you want to remember. A spoiler entry stays closed until
+opened. Add screenshots as separate `screenshot` archive items after reviewing
+and preparing the image under the site privacy guidance. These examples are
+instructions only and do not create public entries.

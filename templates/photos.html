@@ -9,7 +9,7 @@
   <meta name="description" content="photographs of ordinary things worth remembering.">
   <title>photos - for later, when i forget</title>
   {{template "site-styles" .}}
-  <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
 </head>
 <body class="photos-page">
   <a class="skip-link" href="#main">Skip to photos</a>
@@ -21,7 +21,7 @@
       </header>
       {{if .Years}}
       <nav class="albums" aria-label="Photo albums" hidden></nav>
-      <script defer src="{{.BasePath}}js/albums.js"></script>
+      <script defer src="{{.BasePath}}js/albums.js?v=2"></script>
       <div class="timeline photo-archive" aria-label="Photo archive">
         {{range .Years}}
         <section class="timeline-year photo-year" aria-labelledby="photo-year-{{.Year}}">

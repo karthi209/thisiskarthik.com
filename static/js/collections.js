@@ -287,7 +287,9 @@ function createGameDiary() {
       link.setAttribute('aria-haspopup','dialog');
       const art = g.node.querySelector('summary img')?.cloneNode();
       if (art) { art.alt = ''; art.loading = 'eager'; }
-      link.append(art || element('span','blank-cover'), element('span','diary-title',g.title));
+      const cover = element('span','diary-cover');
+      cover.append(art || element('span','blank-cover'));
+      link.append(cover, element('span','diary-title',g.title));
       if (view === 'hours') {
         const bar = element('span','time-track');
         const fill = element('span','');
@@ -517,3 +519,45 @@ for (const eventName of ['pointerover', 'focusin']) {
 }
 window.addEventListener('resize', positionGamePreview);
 window.addEventListener('scroll', positionGamePreview, { passive: true, capture: true });
+
+// Keep the current shelf and collection within reach on phones.
+function mobileCollectionSummary() {
+  const heading = document.querySelector('.collection-intro');
+  if (!heading) return;
+  const phone = matchMedia('(max-width: 680px)');
+  const panels = [];
+  for (const [selector, label] of [['.game-totals, .collection-stats', 'Stats'], ['.record-board, .book-picks', 'Favourites']]) {
+    const panel = document.querySelector(selector);
+    if (!panel) continue;
+    const marker = document.createComment(label);
+    panel.before(marker);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.textContent = label;
+    panel.id ||= 'summary-' + label.toLowerCase();
+    toggle.setAttribute('aria-controls', panel.id);
+    toggle.addEventListener('click', () => {
+      for (const item of panels) {
+        item.panel.hidden = item.panel !== panel || !item.panel.hidden;
+        item.toggle.setAttribute('aria-expanded', String(!item.panel.hidden));
+      }
+    });
+    panels.push({panel, marker, toggle});
+  }
+  function update() {
+    for (const {panel, marker, toggle} of panels) {
+      panel.hidden = phone.matches;
+      if (phone.matches) {
+        heading.append(toggle);
+        toggle.setAttribute('aria-expanded', 'false');
+        heading.after(panel);
+      } else {
+        toggle.remove();
+        marker.after(panel);
+      }
+    }
+  }
+  phone.addEventListener('change', update);
+  update();
+}
+mobileCollectionSummary();

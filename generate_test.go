@@ -48,6 +48,20 @@ Noticed the evening light staying a little longer.`
 	}
 }
 
+func TestJournalMonthDateDoesNotInventDay(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old-stories.md")
+	if err := os.WriteFile(path, []byte("---\ntitle: Old stories\ndate: 2026-07\n---\n\nA memory."), 0600); err != nil {
+		t.Fatal(err)
+	}
+	entry, err := processJournalFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if entry.DateISO != "2026-07" || entry.Day != "" || entry.Month != "Jul" {
+		t.Fatalf("month-only date acquired an invented day: %#v", entry)
+	}
+}
+
 func TestBuildTimelineContainsOnlyJournalNotes(t *testing.T) {
 	noteDate := time.Date(2026, 7, 25, 18, 30, 0, 0, time.UTC)
 	entries := []JournalEntry{{
@@ -1012,12 +1026,12 @@ func TestMachineContextPreservesUncertaintyAndGameCounts(t *testing.T) {
 	}
 }
 
-func TestEssayFootnotesAndLocalRelatedLinks(t *testing.T) {
+func TestEssayFootnotesAndLocalLinks(t *testing.T) {
 	originalBase := basePath
 	basePath = "/notebook/"
 	t.Cleanup(func() { basePath = originalBase })
 	path := filepath.Join(t.TempDir(), "essay.md")
-	source := "---\ntitle: A small memory\ndate: 2026-01-01\n---\n\nAn ordinary day.[^aside]\n\n## Related memories\n\n[Another note](/#note-2026-01-24)\n\n[Another essay](/essays/another/)\n\n[External](//example.com/page)\n\n[^aside]: A borrowed watch.\n"
+	source := "---\ntitle: A small memory\ndate: 2026-01-01\n---\n\nAn ordinary day.[^aside]\n\n## Links\n\n[Another note](/#note-2026-01-24)\n\n[Another essay](/essays/another/)\n\n[External](//example.com/page)\n\n[^aside]: A borrowed watch.\n"
 	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -1033,7 +1047,7 @@ func TestEssayFootnotesAndLocalRelatedLinks(t *testing.T) {
 }
 
 func TestEssayLayoutPreparedBeforePaint(t *testing.T) {
-	post := prepareEssay(PostTemplateData{Content: template.HTML(`<p>A quiet beginning.</p><h2 id="first">First section</h2><p>Text.</p><h2 id="second">Second section</h2><h3 id="detail">A detail</h3><p><img src="/images/example.jpg" alt="A photograph"></p><h2 id="related-memories">Related memories</h2>`)})
+	post := prepareEssay(PostTemplateData{Content: template.HTML(`<p>A quiet beginning.</p><h2 id="first">First section</h2><p>Text.</p><h2 id="second">Second section</h2><h3 id="detail">A detail</h3><p><img src="/images/example.jpg" alt="A photograph"></p>`)})
 	if len(post.Outline) != 3 || !post.Outline[2].Subsection {
 		t.Fatalf("incorrect outline: %#v", post.Outline)
 	}
@@ -1043,7 +1057,36 @@ func TestEssayLayoutPreparedBeforePaint(t *testing.T) {
 		}
 	}
 	if strings.Count(string(post.Content), `class="printer-divider"`) != 1 {
-		t.Fatal("related links must not receive a section ornament")
+		t.Fatal("expected one section ornament")
+	}
+}
+
+func TestEssayContentsAppearsForAnyHeadings(t *testing.T) {
+	templates, err := loadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, content string
+		wantContents  bool
+	}{
+		{"no headings", "<p>Words.</p>", false},
+		{"one heading", `<h2 id="first">First</h2><p>Words.</p>`, true},
+		{"two headings", `<h2 id="first">First</h2><h2 id="second">Second</h2>`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			post := prepareEssay(PostTemplateData{Title: "Test", Content: template.HTML(tc.content)})
+			var out bytes.Buffer
+			if err := templates.ExecuteTemplate(&out, "post.html", PostPageData{PageType: "post", BasePath: "/", Post: post}); err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Contains(out.String(), "On this page"); got != tc.wantContents {
+				t.Fatalf("contents visible = %t, want %t", got, tc.wantContents)
+			}
+			if tc.wantContents && !strings.Contains(out.String(), `href="#first"`) {
+				t.Fatal("contents does not link to the heading")
+			}
+		})
 	}
 }
 
@@ -1146,6 +1189,9 @@ func TestRootHighlightsRecentEssaysAndKeepsArchive(t *testing.T) {
 	archive, err := os.ReadFile(filepath.Join(outputDir, "essays", "index.html"))
 	if err != nil || !strings.Contains(string(archive), "essay-timeline") || !strings.Contains(source, "front-page") {
 		t.Fatalf("missing archive or homepage: %v", err)
+	}
+	if strings.Contains(source, "A short introduction.") || strings.Contains(string(archive), "A short introduction.") {
+		t.Fatal("essay descriptions should not appear in listings")
 	}
 	_, nav, ok := strings.Cut(source, `<nav class="site-nav"`)
 	nav, _, _ = strings.Cut(nav, "</nav>")
@@ -1423,5 +1469,104 @@ func TestChildhoodAndArchivedCopies(t *testing.T) {
 	}
 	if games["blasphemous"].Status != "unknown" || games["tomb-raider"].Tier().Grade != "B" {
 		t.Fatal("unexpected game status or rating")
+	}
+}
+
+func TestGameArchiveItemsAreOptionalAndLocal(t *testing.T) {
+	games := []Game{{ID: "example", Archive: []GameArchiveItem{
+		{Kind: "note", Title: "A memory", Text: "A <quiet> evening"},
+		{Kind: "screenshot", File: "images/games/example.webp", Alt: "A castle"},
+		{Kind: "save", Title: "Old save", File: "game-files/example.zip"},
+		{Kind: "soundtrack", Text: "A favourite track"},
+	}}}
+	if err := prepareHistory(games, nil); err != nil {
+		t.Fatal(err)
+	}
+	templates, err := loadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err = templates.ExecuteTemplate(&out, "game-entry-details", games[0]); err != nil {
+		t.Fatal(err)
+	}
+	html := out.String()
+	for _, want := range []string{"A &lt;quiet&gt; evening", `alt="A castle"`, `game-files/example.zip`, "A favourite track"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("missing archive item %q", want)
+		}
+	}
+	for _, bad := range []string{"game-ticket-chart", "IGDB", "Worlds in games", "Not rated yet"} {
+		if strings.Contains(html, bad) {
+			t.Errorf("unwanted content %q", bad)
+		}
+	}
+	for _, file := range []string{"https://example.com/save.zip", "game-files/%2e%2e/private.zip", "game-files/../private.zip"} {
+		invalid := []Game{{ID: "unsafe", Archive: []GameArchiveItem{{Kind: "save", File: file}}}}
+		if err := prepareHistory(invalid, nil); err == nil {
+			t.Errorf("accepted unsafe file %q", file)
+		}
+	}
+}
+
+func TestGameLogDateAndSpoilerDisclosure(t *testing.T) {
+	games := []Game{{ID: "example", Archive: []GameArchiveItem{{Kind: "log", Date: "2026-05", Title: "A boss", Text: "My own notes", Spoiler: true}}}}
+	if err := prepareHistory(games, nil); err != nil {
+		t.Fatal(err)
+	}
+	templates, err := loadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err = templates.ExecuteTemplate(&out, "game-entry-details", games[0]); err != nil {
+		t.Fatal(err)
+	}
+	html := out.String()
+	for _, want := range []string{`<details class="game-spoiler">`, `datetime="2026-05"`, "may 2026", "A boss", "My own notes"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	if strings.Contains(html, `<details class="game-spoiler" open`) {
+		t.Fatal("spoiler must start closed")
+	}
+	games[0].Archive[0].Date = "2026-13"
+	if err := prepareHistory(games, nil); err == nil {
+		t.Fatal("accepted invalid log date")
+	}
+}
+
+func TestHomePlaylistsRenderOnlySelectedLinks(t *testing.T) {
+	previousContent, previousOutput := contentDir, outputDir
+	contentDir, outputDir = t.TempDir(), t.TempDir()
+	t.Cleanup(func() { contentDir, outputDir = previousContent, previousOutput })
+
+	templates, err := loadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderHome := func() string {
+		t.Helper()
+		if err := generateEssaysPage(templates, nil, nil, nil, nil); err != nil {
+			t.Fatal(err)
+		}
+		raw, err := os.ReadFile(filepath.Join(outputDir, "index.html"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	if strings.Contains(renderHome(), "front-playlists") {
+		t.Fatal("unconfigured home renders a playlist shelf")
+	}
+
+	path := filepath.Join(contentDir, "playlists.json")
+	if err := os.WriteFile(path, []byte(`[{"title":"Night drive","url":"https://open.spotify.com/playlist/Example123?si=example"}]`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	page := renderHome()
+	if !strings.Contains(page, `href="https://open.spotify.com/playlist/Example123">Night drive`) || strings.Contains(page, "si=example") {
+		t.Fatal("homepage should render a clean link for the selected playlist")
 	}
 }

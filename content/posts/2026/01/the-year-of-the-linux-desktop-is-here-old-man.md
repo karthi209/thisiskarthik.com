@@ -60,8 +60,4 @@ You just need patience and time.... and the ability to read through linux forum 
 
 Microsoft seems determined to push users away by slowly and carefully making the experience worse. Windows used to be an operating system. Now it feels like platform that Microsoft uses to sell it's other products.
 
-## Related memories
-
-- [That’s it, I’m done with smartwatches](/essays/thats-it-im-done-with-smartwatches/) — another case for tools that stay out of the way.
-
 [^first-attempt]: This was not a good idea.

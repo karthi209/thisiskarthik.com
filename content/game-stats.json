@@ -63,8 +63,8 @@
   },
   "bloodborne": {
     "provider": "lutris",
-    "hours": 41.76,
-    "last_played": "2026-12-26T15:15:29Z"
+    "hours": 41.83,
+    "last_played": "2026-12-27T15:51:43Z"
   },
   "call-of-duty-4-modern-warfare": {
     "provider": "snapshot",
@@ -325,8 +325,8 @@
   },
   "soma": {
     "provider": "steam",
-    "hours": 8.7,
-    "last_played": "2026-12-23T06:58:16Z"
+    "hours": 9.12,
+    "last_played": "2026-12-27T16:18:00Z"
   },
   "stardew-valley": {
     "provider": "steam",
@@ -369,9 +369,9 @@
   },
   "the-witcher-3": {
     "provider": "steam",
-    "hours": 135.87,
+    "hours": 135.97,
     "additional_hours": 50,
-    "last_played": "2026-11-26T13:52:57Z"
+    "last_played": "2026-12-27T16:36:25Z"
   },
   "the-witcher-enhanced-edition": {
     "provider": "steam",

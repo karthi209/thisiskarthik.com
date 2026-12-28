@@ -29,8 +29,4 @@ Then, of course, Amazon flashed a "Limited Time Offer" on the Samsung Galaxy Wat
 
 I was once again "over" watches until I stumbled upon the G-Shock "CasiOak." It was the metal version.., all black, brutalist in design, and incredibly beautiful. I read the reviews which claimed it was built like a tank and only required any form of human attention once every five years, so I ordered it. It is perfect because it has no apps, no notifications, and zero battery induced panic attacks. I didn't realize how much I had missed simple technology until it started feeling like a luxury to just see the time without being interrupted by a notification. As of December 2025, it's only been two months with the CasiOak, but we are still on great terms. If I somehow manage to lose this one in a river or get scammed by a different gadget, I'll let you know. Until then, tata bye bye.
 
-## Related memories
-
-- [The year of the Linux desktop is here, old man!](/essays/the-year-of-the-linux-desktop-is-here-old-man/) — wanting the computer to stay out of the way, too.
-
 [^extra-strap]: It had a tiny dial and a light blue strap, but the most confusing part was a second, darker blue back strap that was supposedly there for "support".

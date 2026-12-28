@@ -82,7 +82,7 @@
     if (article) {
       const contents = article.querySelector('.essay-contents');
       if (contents) contents.open = matchMedia('(min-width: 1000px)').matches;
-      const headings = [...article.querySelectorAll('h2[id], h3[id]')].filter(h => h.id !== 'related-memories');
+      const headings = [...article.querySelectorAll('h2[id], h3[id]')];
       if (contents) {
         const links = new Map(headings.map(heading => [heading, contents.querySelector(`a[href="#${heading.id}"]`)]));
         const observer = new IntersectionObserver(entries => {
@@ -98,83 +98,6 @@
         const anchor = document.createElement('a'); anchor.className = 'heading-anchor';
         anchor.href = `#${heading.id}`; anchor.textContent = ' §';
         anchor.setAttribute('aria-label', `Link to ${heading.textContent}`); heading.append(anchor);
-      }
-    }
-
-    if (article) {
-      const body = article.querySelector('.essay-body');
-      const related = body.querySelector('#related-memories');
-      if (related) {
-        related.classList.add('related-memories-heading');
-        related.nextElementSibling?.classList.add('related-memories-list');
-      }
-      const footnotes = body.querySelector('.footnotes');
-      const notes = [];
-      const wideScreen = matchMedia('(min-width: 1350px)');
-      for (const [index, ref] of [...body.querySelectorAll('.footnote-ref')].entries()) {
-        const source = document.getElementById(decodeURIComponent(ref.hash.slice(1)));
-        const paragraph = ref.closest('p');
-        if (!source || !paragraph) continue;
-        const note = document.createElement('details');
-        note.className = 'margin-note';
-        note.id = `margin-note-${index + 1}`;
-        const summary = document.createElement('summary');
-        summary.textContent = `Note ${index + 1}`;
-        const content = document.createElement('div');
-        content.className = 'margin-note-body';
-        const copy = source.cloneNode(true);
-        copy.querySelectorAll('.footnote-backref').forEach(link => link.remove());
-        content.append(...copy.childNodes);
-        note.append(summary, content);
-        paragraph.after(note);
-        ref.href = `#${note.id}`;
-        ref.setAttribute('aria-controls', note.id);
-        ref.setAttribute('aria-label', `Read note ${index + 1}`);
-        ref.addEventListener('click', event => {
-          event.preventDefault();
-          const wide = wideScreen.matches && root.dataset.quiet !== 'true';
-          note.open = wide || !note.open;
-          notes.forEach(item => item.note.classList.remove('is-referred'));
-          note.classList.add('is-referred');
-          if (note.open) summary.focus({ preventScroll: true });
-        });
-        note.addEventListener('toggle', () => ref.setAttribute('aria-expanded', String(note.open)));
-        note.addEventListener('keydown', event => {
-          if (event.key === 'Escape' && note.open) {
-            if (!wideScreen.matches || root.dataset.quiet === 'true') note.open = false;
-            note.classList.remove('is-referred');
-            ref.focus({ preventScroll: true });
-          }
-        });
-        notes.push({ note, ref });
-      }
-      if (notes.length) {
-        body.classList.add('has-margin-notes');
-        footnotes.hidden = true;
-        let mode, frame;
-        const arrange = () => {
-          frame = 0;
-          const wide = wideScreen.matches && root.dataset.quiet !== 'true';
-          const changed = mode !== wide;
-          mode = wide;
-          let edge = 0;
-          for (const { note, ref } of notes) {
-            if (changed) note.open = wide;
-            ref.setAttribute('aria-expanded', String(note.open));
-            if (wide) {
-              const top = Math.max(edge, ref.getBoundingClientRect().top - body.getBoundingClientRect().top);
-              note.style.top = `${top}px`;
-              edge = top + note.getBoundingClientRect().height + 12;
-            } else note.style.removeProperty('top');
-          }
-        };
-        const schedule = () => { if (!frame) frame = requestAnimationFrame(arrange); };
-        const observer = new ResizeObserver(schedule);
-        observer.observe(body);
-        notes.forEach(({ note }) => observer.observe(note));
-        window.addEventListener('resize', schedule);
-        new MutationObserver(schedule).observe(root, { attributes: true, attributeFilter: ['data-quiet'] });
-        arrange();
       }
     }
 

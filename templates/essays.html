@@ -11,7 +11,7 @@
   <meta name="description" content="thoughts that took a little longer to form.">
   <title>essays - for later, when i forget</title>
   {{template "site-styles" .}}
-  <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
   <link rel="alternate" type="application/rss+xml" href="{{.BasePath}}rss.xml" title="for later, when i forget">
 </head>
 
@@ -38,7 +38,6 @@
                 <h3 class="timeline-entry-title"><a href="{{$.BasePath}}essays/{{.Slug}}" title="{{.ReadingTime}} min read">{{.Title}}</a></h3>
                 <time class="essay-index-date" datetime="{{.DateISO}}">{{.DateLabel}}</time>
                 <span class="essay-duration">{{.ReadingTime}} min</span>
-                {{if or .Category .Description}}<p class="essay-excerpt">{{with .Category}}<small>{{.}}</small>{{end}}{{.Description}}</p>{{end}}
               </article>
             </li>
             {{end}}

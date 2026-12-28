@@ -9,7 +9,7 @@
   <meta name="description" content="{{.Photo.Title}} — a photograph kept for later.">
   <title>{{.Photo.Title}} — photos — for later, when i forget</title>
   {{template "site-styles" .}}
-  <link rel="icon" href="{{.BasePath}}favicon.png" type="image/png">
+  <link rel="icon" href="{{.BasePath}}favicon.png?v=2" type="image/png">
 </head>
 <body class="photos-page">
   <a class="skip-link" href="#main">Skip to photograph</a>
@@ -26,7 +26,6 @@
           <a class="photo-original" href="{{.Photo.Image}}" aria-label="Open full-size image: {{.Photo.Title}}"><img src="{{.Photo.Image}}" alt="{{.Photo.ImageAlt}}" decoding="async"></a>
           {{if .Photo.Caption}}<figcaption>{{.Photo.Caption}}</figcaption>{{end}}
         </figure>
-      {{template "threads" .Photo.Threads}}
       </article>
       {{template "site-footer" .}}
     </main>
