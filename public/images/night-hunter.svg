@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32" shape-rendering="crispEdges">
+  <!-- A tiny traveller in a long coat, drawn for the notebook. -->
+  <path fill="#332a3a" d="M8 2h8v2h2v3h3v2H4V7h3V4h1z"/>
+  <path fill="#76515b" d="M7 6h11v2H7z"/>
+  <path fill="#d4a28d" d="M9 9h7v4H9z"/>
+  <path fill="#3e3443" d="M7 12h10v2h2v8h-2v3H6v-3H4v-7h3z"/>
+  <path fill="#76505c" d="M7 12h10v3H7zM5 17h3v5H5z"/>
+  <path fill="#b67480" d="M15 12h4v2h3v2h-5v-2h-2z"/>
+  <path fill="#57424d" d="M8 16h2v7H8zM14 16h2v7h-2z"/>
+  <path fill="#2b2633" d="M8 24h4v3H9v2H5v-2h3zM13 24h4v4h3v2h-5v-2h-2z"/>
+</svg>
